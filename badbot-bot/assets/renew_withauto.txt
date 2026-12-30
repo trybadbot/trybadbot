@@ -1,0 +1,16 @@
+Dear Customer,
+
+Your BadBot subscription will automatically renew at {date}
+
+Please make sure you have enough balance before this date to renew your subscription.
+
+for more info https://probot.io/premium
+
+عميلنا العزيز،
+
+اشتراكك في بادبوت سيتجدد بشكل تلقائي بتاريخ {date}
+
+فضلاً تأكد من توفر رصيد كافي قبل هذا التاريخ حتى نتمكن من تجديد اشتراكك.
+
+للمزيد من المعلومات
+https://probot.io/premium

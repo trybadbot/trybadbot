@@ -1,0 +1,14 @@
+.idea
+.env
+.env.development
+.DS_Store
+node_modules/
+base/config.json
+dist/
+.vscode
+.ai-docs/
+
+# Environment files: only the sanitised example is committed
+.env
+.env.*
+!.env.example

@@ -1,0 +1,17 @@
+.arrow_up {
+    width: 15px;
+    height: 15px;
+    background-color: #5865f2;
+    -webkit-clip-path: polygon(51% 31%, 0 100%, 100% 100%);
+    clip-path: polygon(51% 31%, 0 100%, 100% 100%);
+    position: absolute;
+    top: 21px;
+    color: #6c77ee;
+    z-index: 50;
+}
+
+@media screen and (max-width: 1200px) {
+    .arrow_up {
+        left: 22px;
+    }
+}

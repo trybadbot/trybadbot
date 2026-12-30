@@ -1,0 +1,68 @@
+[
+    {
+        "type": "field",
+        "question": "How do I access the BadBot Dashboard?",
+        "values": [
+            {
+                "label": "Step 1: Navigate to the BadBot Website",
+                "values": "Open your web browser and go to the BadBot website."
+            },
+            {
+                "label": "Step 2: Log in to Your Account",
+                "values": "Enter your credentials to log in to your BadBot account."
+            },
+            {
+                "label": "Step 3: Click on the Dashboard Button",
+                "values": "Once logged in, you will see the dashboard button on the same page. Click it to access the dashboard."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "What permissions do I need to see my server on the Dashboard?",
+        "values": [
+            {
+                "label": "Permissions Required",
+                "values": "To view your server on the dashboard, you must have Administrator permission. If you don't see your server listed, check your role settings to ensure that the Administrator permission is explicitly granted."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "How can I configure modules and commands in the Dashboard?",
+        "values": [
+            {
+                "label": "Step 1: Locate the Module",
+                "values": "Find the desired module in the dashboard interface."
+            },
+            {
+                "label": "Step 2: Use the Switch Button",
+                "values": "Each module has a switch button in the top-right corner to enable or disable all commands within that module."
+            },
+            {
+                "label": "Step 3: Customize Individual Commands",
+                "values": "For each command, you can use the individual switch button to enable or disable it and click the edit button to access customization options such as alias, enabled roles, and channels."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "What customization options are available for each command in the Dashboard?",
+        "values": [
+            {
+                "label": "Customization Options",
+                "values": "You can customize commands with several options, including: \n - **Alias:** Create a custom name for the command. \n - **Enabled Roles:** Specify which roles can use the command. \n - **Disabled Roles:** Prevent certain roles from using the command. \n - **Enabled Channels:** Restrict the command's use to specific channels. \n - **Disabled Channels:** Block the command from being used in certain channels. \n - **Auto-delete Options:** Set the bot's replies to auto-delete after a specified duration or when the sender deletes their original message."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "What should I do if I don't see my server in the Dashboard?",
+        "values": [
+            {
+                "label": "Troubleshooting Steps",
+                "values": "If your server is not visible, it likely means you lack the necessary Administrator permission. To resolve this, check your role settings and ensure that the Administrator permission is granted for your role in the server settings."
+            }
+        ]
+    }
+]

@@ -1,0 +1,126 @@
+name: Deploy Public Bots
+
+on:
+  push:
+    branches:
+        - public
+
+concurrency:
+  group: deploy-public-bot
+  cancel-in-progress: false
+
+jobs:
+  # JOB 1: Read the secret and convert to JSON array
+  setup-matrix:
+    runs-on: ubuntu-latest
+    outputs:
+      hosts: ${{ steps.set-hosts.outputs.hosts }}
+    steps:
+      - name: Generate Host Matrix
+        id: set-hosts
+        run: |
+          # 1. Get the secret
+          # 2. Use jq to split by comma and output a JSON array e.g. ["host1", "host2"]
+          # We use -R (raw input) and -c (compact output)
+          HOSTS_JSON=$(echo "${{ secrets.PROBOT_PUBLIC_BOT_HOSTS }}" | jq -R -c 'split(",")')
+
+          # 3. Save to GitHub Output
+          echo "hosts=$HOSTS_JSON" >> "$GITHUB_OUTPUT"
+
+  # JOB 2: The actual deployment
+  deploy:
+    needs: setup-matrix  # Wait for the setup job
+    name: Deploy to ${{ matrix.host }}
+    runs-on: ubuntu-latest
+
+    strategy:
+      # Hosts deploy side by side. A failing host must not cancel the restarts already in flight on
+      # the others: each host's restart is independent and resumable, and the run still goes red.
+      fail-fast: false
+      matrix:
+        # Parse the JSON output from the previous job
+        host: ${{ fromJson(needs.setup-matrix.outputs.hosts) }}
+
+    steps:
+      - name: Deploy Public Bots
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ matrix.host }}
+          username: ${{ secrets.PROBOT_SSH_USER }}
+          key: ${{ secrets.PROBOT_SSH_KEY }}
+          port: 22
+          # The build, then the instances in batches (bin/pm2_pacing.sh): minutes, not hours. A
+          # batch that never comes up is given up on after BADBOT_START_TIMEOUT, so this only has
+          # to outlast a slow build and a slow but successful restart.
+          command_timeout: 30m
+          script: |
+            set -euo pipefail
+            BRANCH="${{ github.ref_name }}"
+            APP_DIR="/home/probot/probot-bot"
+
+            set +u
+            export NVM_DIR="$HOME/.nvm"
+            [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+            nvm use --lts
+            set -u
+
+            # Prevent concurrent deploys on the same host. The lock is the kernel flock
+            # held on FD 9, never the existence of the file: the file is never deleted, so
+            # a deploy that fails, is cancelled or is killed cannot leave a lock behind.
+            # LOCK_WAIT must stay well below command_timeout above.
+            LOCK_FILE="/tmp/deploy-bot.lock"
+            LOCK_WAIT=300
+
+            command -v flock >/dev/null 2>&1 || { echo "flock is missing on this host; refusing to deploy unlocked."; exit 1; }
+
+            exec 9>>"$LOCK_FILE"
+            if ! flock -w "$LOCK_WAIT" 9; then
+              echo "A deploy is already running on this host (waited ${LOCK_WAIT}s). Current holder:"
+              cat "$LOCK_FILE" 2>/dev/null || true
+              echo "A public rolling restart takes a few minutes; re-run this workflow once it has finished."
+              exit 1
+            fi
+
+            printf 'pid=%s\nphase=build\nstarted_at=%s\nrun=%s\n' "$$" "$(date -u +%FT%TZ)" \
+              "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" > "$LOCK_FILE"
+
+            cd "$APP_DIR"
+
+            # Written here and appended to by the restart: the commit the build in dist/ was
+            # made from, then every instance already restarted onto it. A re-run of the same
+            # commit finds it, so it neither reinstalls nor rebuilds, and the restart skips
+            # the instances it already did.
+            ROLLOUT=dist/.rollout
+
+            # FD 9 stays closed for the build so that no npm/prisma child can inherit the
+            # lock and keep holding it after this step is over.
+            {
+              # Only the deployed branch: --all would download every other branch too.
+              git fetch origin "$BRANCH"
+              git checkout "$BRANCH"
+              git reset --hard "origin/$BRANCH"
+
+              REV=$(git rev-parse HEAD)
+              if [ "$(head -n 1 "$ROLLOUT" 2>/dev/null)" = "$REV" ]; then
+                echo "dist/ already holds the build of $REV; resuming its rollout."
+              else
+                rm -f "$ROLLOUT"
+                npm ci --allow-git=root --no-audit
+                npm run build
+                echo "$REV" > "$ROLLOUT"
+              fi
+            } 9>&-
+
+            # The restart runs detached so that a dropped SSH session cannot kill it half way,
+            # but this job waits for it, so the job's result is the restart's result: a failed
+            # batch turns the run red. It inherits FD 9 and so holds the deploy lock throughout.
+            RESTART_LOG=/tmp/restart-public-bots.log
+            : > "$RESTART_LOG"
+            nohup sh ./.github/scripts/restart-public-bots.sh "$LOCK_FILE" "$ROLLOUT" >> "$RESTART_LOG" 2>&1 &
+            RESTART_PID=$!
+            tail -n +1 -f --pid="$RESTART_PID" "$RESTART_LOG" 9>&- &
+            TAIL_PID=$!
+            RESTART_RC=0
+            wait "$RESTART_PID" || RESTART_RC=$?
+            wait "$TAIL_PID" || true
+            exit "$RESTART_RC"

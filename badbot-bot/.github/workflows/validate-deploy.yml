@@ -1,0 +1,26 @@
+name: Validate Deploy Scripts
+
+# The deploy workflows are shell, not TypeScript, so nothing else in CI ever looks at
+# them: a merge has twice shipped a broken lock straight to the bot hosts. This runs the
+# real deploy body against stubs before it can reach one.
+on:
+  push:
+    paths:
+      - '.github/workflows/main-public.yml'
+      - '.github/workflows/main-premium.yml'
+      - '.github/scripts/**'
+      - 'bin/**'
+  pull_request:
+    paths:
+      - '.github/workflows/main-public.yml'
+      - '.github/workflows/main-premium.yml'
+      - '.github/scripts/**'
+      - 'bin/**'
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Smoke-test the deploy lock
+        run: sh ./.github/scripts/validate-deploy.sh

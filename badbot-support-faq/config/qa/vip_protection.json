@@ -1,0 +1,120 @@
+[
+    {
+        "type": "field",
+        "question": "What is VIP Protection and how do I enable it?",
+        "values": [
+            {
+                "label": "Step 1: Log in to the Dashboard",
+                "values": "Open the BadBot dashboard in your web browser and log in with your credentials."
+            },
+            {
+                "label": "Step 3: Select Your Server",
+                "values": "From the left-hand menu, select the server where you want to enable VIP Protection."
+            },
+            {
+                "label": "Step 4: Enable the VIP Protection Module",
+                "values": "Find the VIP Protection module in the dashboard and make sure it is enabled. This will activate the features related to VIP Protection for your server."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "How can I add specific roles for protection?",
+        "values": [
+            {
+                "label": "Step 1: Add Desired Roles",
+                "values": "By default, the @everyone role has no limits. You can add any specific role that you want to protect and set restrictions for that role."
+            },
+            {
+                "label": "Step 2: Configure Permission Limits",
+                "values": "Choose the permissions you want to limit, such as:\n- Ban\n- Kick\n- Channel actions (create/update/delete)\n- Role actions (create/update/delete)"
+            },
+            {
+                "label": "Step 3: Note on User Role Updates",
+                "values": "Keep in mind that the role limits do not apply to user role updates."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "What actions can I set for permission limits?",
+        "values": [
+            {
+                "label": "Step 1: Select Action for Permission Limits",
+                "values": "VIP Protection offers three options for each permission limit:\n- **Remove all administrative permission from all roles.**\n- **Remove administrative permission from user roles** (Recommended).\n- **Remove administrative roles from the member.**"
+            },
+            {
+                "label": "Step 2: Consider Your Community",
+                "values": "Choose the action that best fits the needs and dynamics of your community."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "How do command limits work with VIP Protection?",
+        "values": [
+            {
+                "label": "Step 1: Set Command Limits",
+                "values": "VIP Protection allows you to limit specific commands that users can execute. The commands include:\n- Mute\n- Vmute\n- Timeout\n- Kick\n- Ban\n- Role"
+            },
+            {
+                "label": "Step 2: Configure the /role Command",
+                "values": "For the /role command, you can specify:\n- **Disabled Roles:** Prevent users from assigning specific roles they have access to.\n- **Enabled Roles:** Allow users to assign certain roles."
+            },
+            {
+                "label": "Step 3: Administrative Permissions Note",
+                "values": "Remember that users with administrative permissions will bypass these role options."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "What additional protection options are available?",
+        "values": [
+            {
+                "label": "Step 1: Roles Without Administrative Permissions",
+                "values": "BadBot can prevent roles without administrative permissions from being assigned such permissions by automatically removing them."
+            },
+            {
+                "label": "Step 2: Action When Another Bot is Given Administrative Role",
+                "values": "BadBot can detect when another bot is granted administrative permissions and can take one of the following actions:\n- **Remove all administrative roles from the bot** (Recommended).\n- **Remove all administrative permissions from all roles** (Tier 2).\n- **Kick the bot**."
+            },
+            {
+                "label": "Step 3: Whitelist Safe Bots",
+                "values": "If you choose an action, a Whitelist Bot option will appear. You can input specific bot IDs that you consider safe, which BadBot will bypass to avoid taking any action against them."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "Who can access the VIP Protection control panel?",
+        "values": [
+            {
+                "label": "Step 1: Default Access",
+                "values": "By default, any user with 'Administrator' permission can access the VIP Protection control panel."
+            },
+            {
+                "label": "Step 2: Limit Control Panel Access",
+                "values": "You can choose to limit access to the control panel for specific users. The options are:\n- **Any user with Administrator permission**\n- **Owner + Specific members with Administrator permission**"
+            },
+            {
+                "label": "Step 3: Enter Specific User IDs",
+                "values": "If you select the second option, a box will appear where you can enter user IDs. Ensure that these specific users also have Administrator permissions."
+            },
+            {
+                "label": "Step 4: Restricting Access",
+                "values": "You can restrict all users from accessing the protection module regardless of their permissions by choosing to limit access to the server owner only."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "Are there any limits to the number of options I can set?",
+        "values": [
+            {
+                "label": "Step 1: No Limits on Options",
+                "values": "Please note that there is no limit to the number of options you can select when configuring VIP Protection. Feel free to choose as many options as necessary to secure your server effectively."
+            }
+        ]
+    }
+]

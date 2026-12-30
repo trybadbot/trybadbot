@@ -1,0 +1,90 @@
+[
+    {
+        "type": "field",
+        "question": "How do I enable and configure the Voice Online feature for my server?",
+        "values": [
+            {
+                "label": "Step 1: Log in to the Dashboard",
+                "values": "Open your web browser and navigate to the BadBot management dashboard. Enter your login credentials to access your account."
+            },
+            {
+                "label": "Step 2: Select Your Server",
+                "values": "In the left-hand menu, choose the server where you want to enable the Voice Online feature."
+            },
+            {
+                "label": "Step 3: Enable the Voice Online Module",
+                "values": "Locate the Voice Online module in the dashboard and ensure that it is enabled. This may involve toggling a switch or checking a box."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "How can I customize the display text for the member count?",
+        "values": [
+            {
+                "label": "Step 1: Enter Display Text",
+                "values": "In the configuration settings, input the text that you want to display in the channel or category. Be sure to include the variable [00], which represents the member count. This allows the bot to update the number of users actively connected to the voice channels in real-time."
+            },
+            {
+                "label": "Step 2: Choose the Display Channel",
+                "values": "Select the channel where the member count text will be displayed. You can choose either a voice channel or a category, providing flexibility to place the display where it best fits your server's layout."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "How can I manage hidden channels for the Voice Online feature?",
+        "values": [
+            {
+                "label": "Step 1: Configure Hidden Channels",
+                "values": "In the settings, you will find an option to specify hidden channels. This allows you to prevent the bot from counting members connected to specific channels, ensuring they are not included in the overall member count."
+            },
+            {
+                "label": "Step 2: Review Hidden Channel Settings",
+                "values": "Make sure to periodically review which channels are marked as hidden to ensure they align with your server’s needs."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "How do I control the inclusion of bots in the member count?",
+        "values": [
+            {
+                "label": "Step 1: Enable/Disable No Bots Option",
+                "values": "Decide whether you want to include bots in the member count. If the No Bots option is enabled, the count will only reflect human users connected to the voice channels. If disabled, bot counts will be included, providing a total count of all users."
+            },
+            {
+                "label": "Step 2: Adjust Settings as Necessary",
+                "values": "Review this setting based on the type of interaction you want in your voice channels. It can be useful for servers that want to emphasize human participation."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "What are the update intervals for the member count?",
+        "values": [
+            {
+                "label": "Step 1: Understand Update Frequency",
+                "values": "Please note that the member count will be updated every 5 minutes. This is important to consider for real-time monitoring of voice channel activity."
+            },
+            {
+                "label": "Step 2: Monitor Activity",
+                "values": "Regularly check the channel to ensure the member count is reflecting active users accurately and to gauge participation levels in your voice channels."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "What are the prerequisites for using the Voice Online feature?",
+        "values": [
+            {
+                "label": "Step 1: Subscription Requirement",
+                "values": "The Voice Online feature is only available to subscribers of the Premium tier 1 and 2. Ensure that your server has the appropriate subscription to access this functionality."
+            },
+            {
+                "label": "Step 2: Confirm Subscription Status",
+                "values": "If you do not see the Voice Online module, verify your subscription status in the BadBot dashboard."
+            }
+        ]
+    }
+]

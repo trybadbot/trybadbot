@@ -1,0 +1,104 @@
+[
+    {
+        "type": "field",
+        "question": "How do I enable and configure the Level System for my server?",
+        "values": [
+            {
+                "label": "Step 1: Log in to the Dashboard",
+                "values": "Open your web browser and navigate to the BadBot management dashboard. Enter your login credentials to access your account."
+            },
+            {
+                "label": "Step 2: Select Your Server",
+                "values": "In the left-hand menu, choose the server where you want to enable the Level System feature."
+            },
+            {
+                "label": "Step 3: Enable the Level System Module",
+                "values": "Locate the Level System module in the dashboard and ensure that it is enabled. This may involve toggling a switch or checking a box."
+            },
+            {
+                "label": "Step 4: Access the Level Settings",
+                "values": "Click on the Level System settings to begin configuring the experience point (XP) system for your members."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "How can I exclude certain roles from gaining experience points?",
+        "values": [
+            {
+                "label": "Step 1: Navigate to No XP Roles",
+                "values": "In the Level System settings, find the No XP Roles section to configure which roles should be excluded from accumulating XP."
+            },
+            {
+                "label": "Step 2: Select Roles",
+                "values": "Check the boxes next to the roles that you wish to prevent from gaining experience points."
+            },
+            {
+                "label": "Step 3: Save Changes",
+                "values": "Ensure you save your settings to apply these exclusions effectively."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "How do I configure level-up messages for my members?",
+        "values": [
+            {
+                "label": "Step 1: Go to Level-Up Message Settings",
+                "values": "Within the Level System settings, locate the Level-Up Message section where you can craft your congratulatory messages."
+            },
+            {
+                "label": "Step 2: Create Your Message",
+                "values": "Enter the text for the level-up message. You can include unique variables to personalize it, such as the member's username or the level achieved."
+            },
+            {
+                "label": "Step 3: Save Your Configuration",
+                "values": "Once you're satisfied with your message, save your configuration to ensure it sends automatically upon a member leveling up."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "How do I set up role rewards for different levels?",
+        "values": [
+            {
+                "label": "Step 1: Click Add Role Rewards",
+                "values": "In the Level System settings, click on the Add Role Rewards button to start configuring role rewards."
+            },
+            {
+                "label": "Step 2: Define Role and Levels",
+                "values": "Specify the role that members will receive and the specific level they must reach to obtain this role."
+            },
+            {
+                "label": "Step 3: Configure Text and Voice Levels",
+                "values": "Set the Text Level and Voice Level as needed. These determine how members can earn their rewards based on their activity."
+            },
+            {
+                "label": "Step 4: Save Your Changes",
+                "values": "After setting up the role rewards, be sure to save your changes to activate the system."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "What steps should I take if the roles are not displaying correctly?",
+        "values": [
+            {
+                "label": "Step 1: Check Role Hierarchy",
+                "values": "Verify that the bot’s role is positioned above all other roles in your Discord server's role settings to ensure proper display."
+            },
+            {
+                "label": "Step 2: Ensure Permissions are Granted",
+                "values": "Confirm that the bot has sufficient permissions to manage roles within your server."
+            },
+            {
+                "label": "Step 3: Review Level System Configurations",
+                "values": "Return to the Level System settings and check your configurations for any errors or oversights."
+            },
+            {
+                "label": "Step 4: Make Necessary Adjustments",
+                "values": "If you identify any issues, make the necessary adjustments and save your settings to resolve the display problem."
+            }
+        ]
+    }
+]

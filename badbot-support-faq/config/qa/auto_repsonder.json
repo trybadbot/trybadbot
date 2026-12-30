@@ -1,0 +1,92 @@
+[
+    {
+        "type": "field",
+        "question": "How do I enable and configure the Auto Responder on my server?",
+        "values": [
+            {
+                "label": "Step 1: Log in to the Dashboard",
+                "values": "Open your web browser and navigate to the BadBot management dashboard. Enter your login credentials to access your account."
+            },
+            {
+                "label": "Step 2: Select Your Server",
+                "values": "In the left-hand menu, choose the server where you want to enable the Auto Responder feature."
+            },
+            {
+                "label": "Step 3: Enable the Auto Responder Module",
+                "values": "Locate the Auto Responder module in the dashboard and ensure that it is enabled. This may involve toggling a switch or checking a box."
+            },
+            {
+                "label": "Step 4: Click “Add Response”",
+                "values": "Once the module is enabled, find and click the “Add Response” button to start creating your automated responses."
+            },
+            {
+                "label": "Step 5: Configure Your Trigger",
+                "values": "Enter the key phrase or word that will activate the bot's response. Consider using a wildcard to make the trigger detection more flexible."
+            },
+            {
+                "label": "Step 6: Set Wildcard Options (if desired)",
+                "values": "If you want the trigger to be detected within complete sentences or single words, ensure the wildcard option is selected."
+            },
+            {
+                "label": "Step 7: Choose Response Options",
+                "values": "Decide whether you want the bot to: \n - Send as a Reply: This will make the bot respond directly to the trigger message. \n - Ping The Author: If enabled, the bot will mention the user in its response."
+            },
+            {
+                "label": "Step 8: Enter Your Response Text",
+                "values": "Write the text that you want the bot to respond with. You can include unique variables to personalize the response."
+            },
+            {
+                "label": "Step 9: Add Random Responses (if desired)",
+                "values": "If you want to make the bot's replies more varied, add an unbounded number of random responses. Each response can have its unique text."
+            },
+            {
+                "label": "Step 10: Save Your Changes",
+                "values": "After configuring your response and triggers, don’t forget to save your settings to activate the Auto Responder."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "What is a trigger in the context of the Auto Responder?",
+        "values": [
+            {
+                "label": "Step 1: Understand the Trigger Concept",
+                "values": "A trigger is the specific word or phrase that will prompt the bot to respond. It is the activation keyword for the Auto Responder."
+            },
+            {
+                "label": "Step 2: Setting the Trigger",
+                "values": "When setting up your Auto Responder, you will input the desired trigger text. This text can be tailored to suit the common queries or statements from your community."
+            },
+            {
+                "label": "Step 3: Wildcard Functionality",
+                "values": "Consider using a wildcard option, which allows the bot to recognize the trigger even if it appears within a longer sentence or phrase. This increases the likelihood of the bot responding appropriately."
+            },
+            {
+                "label": "Step 4: Remember: Triggers Are Permanent",
+                "values": "Once you set a trigger, it cannot be changed later, so choose carefully to avoid future complications."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "How do the “Send as a Reply” and “Ping The Author” options work?",
+        "values": [
+            {
+                "label": "Step 1: Understand “Send as a Reply”",
+                "values": "When you select this option, the bot will reply directly to the original message containing the trigger. This makes it clear that the response is automated."
+            },
+            {
+                "label": "Step 2: Enable “Ping The Author”",
+                "values": "If you choose this option, the bot will mention the user in its response. This notifies the user that their message triggered an automated reply, drawing their attention."
+            },
+            {
+                "label": "Step 3: Configure Both Options Together",
+                "values": "You can enable both features for maximum clarity and engagement, making sure users know their messages are acknowledged."
+            },
+            {
+                "label": "Step 4: Save Settings",
+                "values": "After configuring these options, be sure to save your changes to ensure they are applied to the Auto Responder."
+            }
+        ]
+    }
+]

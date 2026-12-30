@@ -1,0 +1,82 @@
+[
+    {
+        "type": "field",
+        "question": "What are BadBot Dashboard Variables?",
+        "values": [
+            {
+                "label": "Definition",
+                "values": "BadBot Dashboard Variables are placeholders that you can use in various sections of your dashboard to create dynamic and personalized messages. These variables enhance the professionalism and aesthetic appeal of your communications within your Discord server."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "What are the prerequisites for using these variables?",
+        "values": [
+            {
+                "label": "Prerequisites",
+                "values": "Before using the variables, you must enable Discord Developer Mode on your device. This mode allows you to access the necessary IDs for mentioning specific users, channels, and roles."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "How do I enable Discord Developer Mode on my PC?",
+        "values": [
+            {
+                "label": "Steps to Enable Developer Mode on PC",
+                "values": "Follow these steps: \n 1. Launch Discord. \n 2. Click on **User Settings** (the gear icon). \n 3. Scroll down to **App Settings** and click on **Appearance**. \n 4. Toggle **Developer Mode** to **On**."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "How do I enable Discord Developer Mode on my mobile device?",
+        "values": [
+            {
+                "label": "Steps to Enable Developer Mode on Mobile",
+                "values": "Follow these steps: \n 1. Launch Discord. \n 2. Tap on **User Settings** (the gear icon). \n 3. Scroll down to **App Settings** and tap on **Behavior**. \n 4. Toggle **Developer Mode** to **On**."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "What variables can I use in the Welcomer section of the dashboard?",
+        "values": [
+            {
+                "label": "Welcomer Variables",
+                "values": "Here are the available variables for the Welcomer section: \n - **[user]**: Mentions the newcomer member. \n - **[inviter]**: Mentions the inviter. \n - **[server]**: Displays the server name. \n - **[userName]**: Displays the name of the newcomer member. \n - **[inviterName]**: Displays the name of the inviter. \n - **[memberCount]**: Displays the current number of members in the server. \n - **<@user_id>**: Mentions a specific user using their ID. \n - **<#channel_id>**: Mentions a specific channel using its ID. \n - **<@&role_id>**: Mentions a specific role using its ID."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "What variables can I use in the Auto Responder section?",
+        "values": [
+            {
+                "label": "Auto Responder Variables",
+                "values": "The following variables are available for the Auto Responder section: \n - **[user]**: Mentions the member who typed the trigger. \n - **[userName]**: Displays the name of the user who typed the trigger. \n - **[invites]**: Displays the number of invites you have reached. \n - **<@user_id>**: Mentions a specific user using their ID. \n - **<#channel_id>**: Mentions a specific channel using its ID. \n - **<@&role_id>**: Mentions a specific role using its ID."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "What variables can I use in the Embed Messages section?",
+        "values": [
+            {
+                "label": "Embed Messages Variables",
+                "values": "The following variables can be used in the Embed Messages section: \n - **[text](link)**: Creates a hyperlink. \n - **<@user_id>**: Mentions a specific user using their ID. \n - **<#channel_id>**: Mentions a specific channel using its ID. \n - **<@&role_id>**: Mentions a specific role using its ID."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "What variables can I use in the Leveling System section?",
+        "values": [
+            {
+                "label": "Leveling System Variables",
+                "values": "The following variables are available in the Leveling System section: \n - **[level]**: Prints the given level of a user. \n - **[user]**: Pings the user. \n - **[user.username]**: Prints the username of the user. \n - **[user.tag]**: Displays the user tag (username#1234). \n - **[oldLevel]**: Displays the previous level of the user."
+            }
+        ]
+    }
+]

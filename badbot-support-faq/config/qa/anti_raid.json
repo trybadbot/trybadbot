@@ -1,0 +1,125 @@
+[
+    {
+        "type": "field",
+        "question": "How do I enable and configure Anti-Raid on my server?",
+        "values": [
+            {
+                "label": "Step 1: Log in to the Dashboard",
+                "values": "Open your web browser and navigate to BadBot’s management dashboard. Log in with your credentials."
+            },
+            {
+                "label": "Step 2: Select Your Server",
+                "values": "In the left-hand menu, choose the server where you want to enable Anti-Raid."
+            },
+            {
+                "label": "Step 3: Enable the Anti-Raid Module",
+                "values": "Find the Anti-Raid module and enable it. This setting may be a toggle or checkbox."
+            },
+            {
+                "label": "Step 4: Set Account Age Requirements",
+                "values": [
+                    "1 Week: Detects accounts less than or equal to one week old.",
+                    "1 Month: Detects accounts less than or equal to one month old.",
+                    "3 Months: Detects accounts less than or equal to three months old.",
+                    "None: Detects accounts regardless of age."
+                ]
+            },
+            {
+                "label": "Step 5: Set List Length",
+                "values": "Specify the number of users who must join within a certain time frame for Anti-Raid to activate. You can set a value between 5 and 100."
+            },
+            {
+                "label": "Step 6: Set Time to Fill the List",
+                "values": "Choose the time (in seconds) within which the specified number of accounts must join to trigger the Anti-Raid response."
+            },
+            {
+                "label": "Step 7: Save Changes",
+                "values": "Look for a 'Save' or 'Apply' button to save your Anti-Raid configuration."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "How does BadBot detect and take action against raiders?",
+        "values": [
+            {
+                "label": "Step 1: Configure Detection Settings",
+                "values": "Ensure you have set the account age and list length as described above. BadBot will detect raiders based on your settings; for example, if five accounts that are one week old or newer join within 5 seconds, BadBot will take action."
+            },
+            {
+                "label": "Step 2: Choose an Action",
+                "values": "In the Anti-Raid settings, decide what action BadBot should take: None, Mute, or Ban."
+            },
+            {
+                "label": "Step 3: Set Duration (if applicable)",
+                "values": "If you select 'Mute' or 'Ban,' you can specify the action duration in hours, days, or months."
+            },
+            {
+                "label": "Step 4: Save and Test",
+                "values": "Save your changes. You can test the Anti-Raid feature by having a few test accounts join to ensure BadBot reacts correctly."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "How can I prevent welcome messages during a raid?",
+        "values": [
+            {
+                "label": "Step 1: Go to Anti-Raid Settings",
+                "values": "In your BadBot dashboard, open the Anti-Raid module."
+            },
+            {
+                "label": "Step 2: Enable 'Disable Welcome During Raid'",
+                "values": "Look for the option 'Disable Welcome During Raid' and enable it. This will stop welcome messages from being sent when a raid is detected."
+            },
+            {
+                "label": "Step 3: Save Settings",
+                "values": "Ensure you save your changes to apply this setting."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "How can I receive notifications when a raid starts and ends?",
+        "values": [
+            {
+                "label": "Step 1: Go to Anti-Raid Settings",
+                "values": "In the Anti-Raid module of your BadBot dashboard, locate the message settings for raid notifications."
+            },
+            {
+                "label": "Step 2: Enable 'Send a Message to a Channel'",
+                "values": "Choose the option to send raid notifications to a channel. This keeps you informed of both the start and end of any detected raid."
+            },
+            {
+                "label": "Step 3: Select a Channel",
+                "values": "Specify the channel where you want BadBot to send raid updates."
+            },
+            {
+                "label": "Step 4: Customize the Message",
+                "values": "Edit the text for the start and end of a raid message to suit your server’s tone or needs."
+            },
+            {
+                "label": "Step 5: Save Changes",
+                "values": "Don’t forget to save your changes to ensure BadBot sends notifications during a raid."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "What limitations apply to the Anti-Raid feature?",
+        "values": [
+            {
+                "label": "Step 1: Verify Subscription Tier",
+                "values": "The Anti-Raid feature is only available for Tier 1 and Tier 2 BadBot subscribers. Ensure your subscription meets this requirement."
+            },
+            {
+                "label": "Step 2: Adjust Settings for Best Performance",
+                "values": "Anti-Raid configuration is limited to account age, list length, and action type, so adjust these settings based on your server’s needs."
+            },
+            {
+                "label": "Step 3: Monitor and Review Settings",
+                "values": "Regularly review and adjust your Anti-Raid settings based on server activity and potential changes in raid behavior."
+            }
+        ]
+    }
+]

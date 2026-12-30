@@ -1,0 +1,104 @@
+[
+    {
+        "type": "field",
+        "question": "How do I enable and configure the Auto-Roles feature on my server?",
+        "values": [
+            {
+                "label": "Step 1: Log in to the Dashboard",
+                "values": "Open your web browser and navigate to the BadBot management dashboard. Enter your login credentials to access your account."
+            },
+            {
+                "label": "Step 2: Select Your Server",
+                "values": "In the left-hand menu, choose the server where you want to enable the Auto-Roles feature."
+            },
+            {
+                "label": "Step 3: Enable the Auto-Roles Module",
+                "values": "Locate the Auto-Roles module in the dashboard and ensure that it is enabled. This may involve toggling a switch or checking a box."
+            },
+            {
+                "label": "Step 4: Access Auto-Roles Settings",
+                "values": "Once the module is enabled, navigate to the settings section where you can configure auto-role assignments."
+            },
+            {
+                "label": "Step 5: Select Roles for Auto-Assignment",
+                "values": "Use the roles selection menu to choose one or multiple roles that will be automatically assigned to new users upon joining."
+            },
+            {
+                "label": "Step 6: Check Role Hierarchy",
+                "values": "Confirm that BadBot’s role is higher than the roles you want to assign automatically. This is necessary for the bot to have permission to assign roles."
+            },
+            {
+                "label": "Step 7: Save Your Configuration",
+                "values": "After selecting the roles, make sure to save your changes to activate the Auto-Roles feature."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "What permissions does BadBot need to assign roles automatically?",
+        "values": [
+            {
+                "label": "Step 1: Review Bot Role Hierarchy",
+                "values": "Ensure that BadBot's role in your Discord server is higher than the roles you wish to assign automatically. This is crucial for the bot to have the necessary permissions."
+            },
+            {
+                "label": "Step 2: Check Role Management Permissions",
+                "values": "Verify that BadBot has the 'Manage Roles' permission enabled in the server settings to assign roles properly."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "How can I set specific roles for users who join through a particular invite link?",
+        "values": [
+            {
+                "label": "Step 1: Access the Auto-Roles Module",
+                "values": "Open the Auto-Roles settings in the BadBot dashboard after ensuring the module is enabled."
+            },
+            {
+                "label": "Step 2: Click on “Add”",
+                "values": "To set specific roles, click the “Add” button to create a new role assignment based on an invite link."
+            },
+            {
+                "label": "Step 3: Insert the Invitation Link",
+                "values": "Enter the specific invite link that you want to associate with the designated roles."
+            },
+            {
+                "label": "Step 4: Select the Roles",
+                "values": "Choose the roles you want users to receive if they join through that invite link."
+            },
+            {
+                "label": "Step 5: Save Your Settings",
+                "values": "Make sure to save your changes to ensure that the configuration is active."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "What happens if the Discord rule-screen panel is enabled for new members?",
+        "values": [
+            {
+                "label": "Step 1: Understand Role Assignment Conditions",
+                "values": "If the rule-screen panel is enabled, new members will need to accept the server rules before receiving their auto-assigned roles."
+            },
+            {
+                "label": "Step 2: Communicate Expectations",
+                "values": "Make sure to communicate this requirement to your server members so they understand they will not receive roles until they agree to the rules."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "Can I assign roles with administrative privileges using the Auto-Roles feature?",
+        "values": [
+            {
+                "label": "Step 1: Review Role Assignment Limitations",
+                "values": "No, BadBot will not assign roles that have administrative privileges. Ensure that the roles you choose for auto-assignment do not include admin roles."
+            },
+            {
+                "label": "Step 2: Select Appropriate Roles",
+                "values": "Choose roles that are suitable for new members and do not grant them excessive permissions upon joining the server."
+            }
+        ]
+    }
+]

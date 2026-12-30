@@ -1,0 +1,25 @@
+# IDE
+/.vscode
+/.idea
+
+# NPM Packages
+/node_modules
+
+# Bot Stuff
+/config.json
+/welcome.png
+/src/dashboard
+.env
+
+# Local development overrides
+.env.local
+env.local
+
+# Local development folders (ignored)
+local_data/
+logs/local/
+db/local.sqlite
+
+# Scripts
+/update.sh
+/create_local_folders.js

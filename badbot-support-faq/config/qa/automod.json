@@ -1,0 +1,131 @@
+[
+    {
+        "type": "field",
+        "question": "How do I enable the Auto Moderation feature on my server?",
+        "values": [
+            {
+                "label": "Step 1: Log in to the Dashboard",
+                "values": "Open your web browser and navigate to the BadBot management dashboard. Enter your login credentials to access your account."
+            },
+            {
+                "label": "Step 2: Select Your Server",
+                "values": "In the left-hand menu, choose the server where you want to enable the Auto Moderation feature."
+            },
+            {
+                "label": "Step 3: Enable the Auto Moderation Module",
+                "values": "Locate the Auto Moderation module in the dashboard and ensure that it is enabled. This will activate the Automod functionality for your server."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "What detection options are available for spam or malicious messages?",
+        "values": [
+            {
+                "label": "Detection Options",
+                "values": [
+                    "SPAM (5 MESSAGES/5 SEC): Detects when a user sends more than five messages within five seconds.",
+                    "BAD WORDS: Identifies messages containing specified bad words (managed by Discord AutoMod).",
+                    "DUPLICATED TEXT: Flags messages with repeated phrases.",
+                    "REPEATED MESSAGES: Detects messages that repeat the same text excessively (Tier 2).",
+                    "DISCORD INVITES: Identifies messages with Discord invite links (managed by Discord AutoMod).",
+                    "LINKS: Detects messages containing links (managed by Discord AutoMod).",
+                    "SPAMMED CAPS (70% > CAPS): Flags messages written in all caps.",
+                    "EMOJI SPAM: Detects messages with eight or more emojis.",
+                    "MASS MENTION: Flags messages that mention a large number of users (managed by Discord AutoMod)."
+                ]
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "What actions can I take when a potential spam message is detected?",
+        "values": [
+            {
+                "label": "Action Options",
+                "values": [
+                    "Block Message: Deletes the message that triggered the detection.",
+                    "Mute Member: Mutes the member who sent the triggering message.",
+                    "Timeout Member: Temporarily restricts the member's ability to send messages (only available for detection options managed by Discord AutoMod Rule)."
+                ]
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "Are there additional features available for configuring Auto Moderation?",
+        "values": [
+            {
+                "label": "Additional Features",
+                "values": [
+                    "Ignored Channels: Channels that are exempt from all detection options.",
+                    "Ignored Roles: Roles that are exempt from all detection options.",
+                    "Only Images Channel: Restricts channels to allow only image uploads.",
+                    "Additional settings for Bad Words and Links detection options, including whitelists and blacklists for specific URLs."
+                ]
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "How can I customize the bad words list for my server?",
+        "values": [
+            {
+                "label": "Step 1: Access the Bad Words Settings",
+                "values": "In the Auto Moderation settings, locate the option for Bad Words and click on the settings icon :gear:."
+            },
+            {
+                "label": "Step 2: Add Bad Words",
+                "values": "Enter individual bad words that you want to monitor. Each word should be added to ensure it triggers the detection option."
+            },
+            {
+                "label": "Step 3: Configure Matching Options",
+                "values": "Decide if you want to enable the option 'DON'T MATCH IF IT IS PART OF A WORD.' If enabled, this will prevent the detection of words that contain the bad words but are not exact matches."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "What are the steps to manage URLs for the Links detection option?",
+        "values": [
+            {
+                "label": "Step 1: Open Links Settings",
+                "values": "Navigate to the Auto Moderation section and click on the settings icon :gear: for the Links detection option."
+            },
+            {
+                "label": "Step 2: Configure Whitelisted URLs",
+                "values": "Enter any URLs that should not trigger the detection option, even if they are included in messages."
+            },
+            {
+                "label": "Step 3: Configure Blacklisted URLs",
+                "values": "Add URLs that you want to trigger the detection, regardless of whether they contain links. This can be useful for blocking specific sites or domains."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "Can I exempt certain channels or roles from Auto Moderation detection?",
+        "values": [
+            {
+                "label": "Yes, you can exempt channels and roles from detection options.",
+                "values": [
+                    "Step 1: Access the Ignored Channels/Roles Settings: In the Auto Moderation configuration, look for options labeled 'Ignored Channels' or 'Ignored Roles.'",
+                    "Step 2: Add Channels or Roles: Enter the names or IDs of channels and roles that you want to exempt from all detection options. This allows you to maintain flexibility in your moderation strategy."
+                ]
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "What should I do if I want to enforce specific content types in channels?",
+        "values": [
+            {
+                "label": "BadBot Automod includes features to enforce content types.",
+                "values": [
+                    "Step 1: Enable Only Images Channel: For channels where you want to restrict uploads to only images, navigate to the Auto Moderation settings and select the option for 'Only Images Channel.'",
+                    "Step 2: Enable Only YT Channel: Similarly, if you want to enforce that only YouTube links can be shared in a specific channel, enable the 'Only YT Channel' option in the settings."
+                ]
+            }
+        ]
+    }
+]

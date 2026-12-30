@@ -1,0 +1,3262 @@
+{
+  "info": {
+    "_postman_id": "4a7d3c2e-9b1f-4e6a-8d5c-2f0e1b3a4c5d",
+    "name": "BadBot Credits API v1",
+    "description": "Read and change BadBot users' credits from your server. Every request carries **one credential** and names its user in the path:\n\n- `X-API-Key: {{api_key}}` — your integration's API key, sent explicitly on every request.\n- `{{base_url}}/users/{{user_id}}/balance` — `user_id` is the Discord user id of the BadBot account the request acts on.\n\nThe API key acts for **every** BadBot user, limited only by the operations your integration is granted: there is no per-user login or consent step. Keep it server-side and treat it like a payment credential.\n\n## Set up\n\n1. Import this collection and one of the environments (Production or Staging), and select the environment.\n2. In the environment, set `api_key` to your API key and `user_id` to the Discord user id of the BadBot account to act on. For folder **3**, also set `recipient_user_id` to the account that receives the transfer. The API key is a secret: keep it in the environment's current value.\n3. Send the requests in **1. Balance** in order. Each balance response updates `current_credits`, which the compare-and-set requests send as `expected_credits`.\n\nThe folders are numbered in run order, so the whole collection runs top to bottom in the Collection Runner. A run changes the real balances of both users: add 500 (5% tax withheld, so 475 arrives), deduct 200, set to `target_credits`, reset to 0, add 50 (47 arrives), then transfer 100 from `user_id` to `recipient_user_id` (the recipient receives 95). Run it only against accounts you own.\n\n## Retries\n\nEvery change sends `Idempotency-Key: {{$guid}}`, a new key per send. When you retry the same operation, send the **same** key: the change applies once and the retry is answered from the ledger (`Idempotent-Replayed: true`). Folder **2** shows this.\n\n## Errors\n\nErrors are `{ \"error\": { \"code\", \"message\", …, \"request_id\" } }`. Branch on `code`. A `user_id` that is not a Discord user id, or that names BadBot's own account, answers `400 invalid_request`, a user with no BadBot account is created with 0 credits on first use (the id is not checked with Discord). Each request's saved examples show its documented failures. Retry `429` and any `5xx` with the same Idempotency-Key after `Retry-After` seconds.\n\nSee the **BadBot Credits API — Developer Reference (v1)** for the complete contract.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (!pm.variables.get(\"api_key\")) {",
+          "  console.warn(\"api_key is not set: select an environment and set api_key — every Credits API request needs X-API-Key.\");",
+          "}",
+          "if (!pm.variables.get(\"user_id\")) {",
+          "  console.warn(\"user_id is not set: set it in the environment to the Discord user id to act on — every Credits API request names its user in the path.\");",
+          "}"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test(\"the response carries a request id and is not cacheable\", function () {",
+          "  pm.expect(pm.response.headers.get(\"X-Request-Id\")).to.have.lengthOf(36);",
+          "  pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\");",
+          "});"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://probot.io/api/credits/v1",
+      "type": "string",
+      "description": "API base URL. The selected environment overrides it."
+    },
+    {
+      "key": "api_key",
+      "value": "",
+      "type": "string",
+      "description": "Your API key (pck_…). Set it in the environment, not here."
+    },
+    {
+      "key": "user_id",
+      "value": "",
+      "type": "string",
+      "description": "The Discord user id (17–20 digits) of the BadBot account every request acts on. Set it in the environment."
+    },
+    {
+      "key": "recipient_user_id",
+      "value": "",
+      "type": "string",
+      "description": "The Discord user id (17–20 digits) of the BadBot account that receives folder 3's transfer. Set it in the environment."
+    },
+    {
+      "key": "current_credits",
+      "value": "0",
+      "type": "string",
+      "description": "Updated by every balance response; sent as expected_credits."
+    },
+    {
+      "key": "target_credits",
+      "value": "2000",
+      "type": "string",
+      "description": "The balance Set an exact balance asks for."
+    },
+    {
+      "key": "replay_key",
+      "value": "",
+      "type": "string",
+      "description": "Set by folder 2: the Idempotency-Key both of its requests share."
+    },
+    {
+      "key": "first_transaction_id",
+      "value": "",
+      "type": "string",
+      "description": "Set by folder 2: the transaction the retry must repeat."
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Balance",
+      "description": "Read and change the balance of the user in `user_id`. Each change is atomic, never takes the balance below 0 or above 2,147,483,647, and is recorded in the user's BadBot credit history.",
+      "item": [
+        {
+          "name": "Get the balance",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"the balance was read\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"it is the balance of the user in user_id\", function () {",
+                  "  pm.expect(pm.response.json().user_id).to.eql(pm.variables.get(\"user_id\"));",
+                  "});",
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set(\"current_credits\", String(pm.response.json().credits));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{api_key}}",
+                "type": "text",
+                "description": "Your integration's API key (pck_…). Required on every request."
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users/{{user_id}}/balance",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "{{user_id}}",
+                "balance"
+              ]
+            },
+            "description": "Reads the balance of the user in `user_id` directly from BadBot's database. Requires the `read` grant.\n\nSaves `credits` to `current_credits`, which **Set an exact balance** and **Reset the balance** send as `expected_credits`.\n\nErrors: `400 invalid_request` (`user_id` is not a Discord user id, or is BadBot's own account), `401 invalid_api_key`, `403 operation_not_allowed`, `403 account_restricted`, `404 user_not_found` (not expected: the account is created on first use), `429 rate_limited`, `503`."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{api_key}}",
+                    "type": "text",
+                    "description": "Your integration's API key (pck_…). Required on every request."
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/users/{{user_id}}/balance",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{user_id}}",
+                    "balance"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                },
+                {
+                  "key": "X-RateLimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-RateLimit-Remaining",
+                  "value": "57"
+                },
+                {
+                  "key": "X-RateLimit-Reset",
+                  "value": "42"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"user_id\": \"123456789012345678\",\n  \"credits\": 1000\n}"
+            },
+            {
+              "name": "400 invalid_request — user_id",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{api_key}}",
+                    "type": "text",
+                    "description": "Your integration's API key (pck_…). Required on every request."
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/users/12345/balance",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "12345",
+                    "balance"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"invalid_request\",\n    \"message\": \"The request path is invalid.\",\n    \"details\": [\n      {\n        \"field\": \"user_id\",\n        \"issue\": \"must be a Discord user id\"\n      }\n    ],\n    \"request_id\": \"0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55\"\n  }\n}"
+            },
+            {
+              "name": "401 invalid_api_key",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{api_key}}",
+                    "type": "text",
+                    "description": "Your integration's API key (pck_…). Required on every request."
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/users/{{user_id}}/balance",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{user_id}}",
+                    "balance"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"invalid_api_key\",\n    \"message\": \"The X-API-Key header is missing or is not a valid Credits API key.\",\n    \"request_id\": \"0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55\"\n  }\n}"
+            },
+            {
+              "name": "403 operation_not_allowed",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{api_key}}",
+                    "type": "text",
+                    "description": "Your integration's API key (pck_…). Required on every request."
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/users/{{user_id}}/balance",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{user_id}}",
+                    "balance"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"operation_not_allowed\",\n    \"message\": \"This integration is not allowed to read credits.\",\n    \"operation\": \"read\",\n    \"request_id\": \"0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55\"\n  }\n}"
+            },
+            {
+              "name": "403 account_restricted",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{api_key}}",
+                    "type": "text",
+                    "description": "Your integration's API key (pck_…). Required on every request."
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/users/{{user_id}}/balance",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{user_id}}",
+                    "balance"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                },
+                {
+                  "key": "X-RateLimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-RateLimit-Remaining",
+                  "value": "57"
+                },
+                {
+                  "key": "X-RateLimit-Reset",
+                  "value": "42"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"account_restricted\",\n    \"message\": \"This BadBot account is restricted and cannot use the Credits API.\",\n    \"request_id\": \"0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55\"\n  }\n}"
+            },
+            {
+              "name": "404 user_not_found",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{api_key}}",
+                    "type": "text",
+                    "description": "Your integration's API key (pck_…). Required on every request."
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/users/{{user_id}}/balance",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{user_id}}",
+                    "balance"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                },
+                {
+                  "key": "X-RateLimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-RateLimit-Remaining",
+                  "value": "57"
+                },
+                {
+                  "key": "X-RateLimit-Reset",
+                  "value": "42"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"user_not_found\",\n    \"message\": \"The user has no BadBot account.\",\n    \"request_id\": \"0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55\"\n  }\n}"
+            },
+            {
+              "name": "429 rate_limited — per user",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{api_key}}",
+                    "type": "text",
+                    "description": "Your integration's API key (pck_…). Required on every request."
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/users/{{user_id}}/balance",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{user_id}}",
+                    "balance"
+                  ]
+                }
+              },
+              "status": "Too Many Requests",
+              "code": 429,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                },
+                {
+                  "key": "X-RateLimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-RateLimit-Remaining",
+                  "value": "0"
+                },
+                {
+                  "key": "X-RateLimit-Reset",
+                  "value": "42"
+                },
+                {
+                  "key": "Retry-After",
+                  "value": "42"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"rate_limited\",\n    \"message\": \"Too many requests; retry after the number of seconds in Retry-After.\",\n    \"limit\": \"user\",\n    \"retry_after\": 42,\n    \"request_id\": \"0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55\"\n  }\n}"
+            },
+            {
+              "name": "503 service_unavailable",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{api_key}}",
+                    "type": "text",
+                    "description": "Your integration's API key (pck_…). Required on every request."
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/users/{{user_id}}/balance",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{user_id}}",
+                    "balance"
+                  ]
+                }
+              },
+              "status": "Service Unavailable",
+              "code": 503,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                },
+                {
+                  "key": "Retry-After",
+                  "value": "1"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"service_unavailable\",\n    \"message\": \"A dependency of the Credits API is unavailable; retry shortly.\",\n    \"request_id\": \"0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55\"\n  }\n}"
+            },
+            {
+              "name": "503 credits_api_disabled",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{api_key}}",
+                    "type": "text",
+                    "description": "Your integration's API key (pck_…). Required on every request."
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/users/{{user_id}}/balance",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{user_id}}",
+                    "balance"
+                  ]
+                }
+              },
+              "status": "Service Unavailable",
+              "code": 503,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"credits_api_disabled\",\n    \"message\": \"The Credits API is not enabled on this server.\",\n    \"request_id\": \"0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Add credits",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"the add was applied\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"the response carries the transaction\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.user_id).to.eql(pm.variables.get(\"user_id\"));",
+                  "  pm.expect(body.transaction.operation).to.eql(\"add\");",
+                  "});",
+                  "pm.test(\"the user received 95% of the amount, rounded down\", function () {",
+                  "  const amount = JSON.parse(pm.request.body.raw).amount;",
+                  "  pm.expect(pm.response.json().transaction.change).to.eql(Math.floor(amount * 95 / 100));",
+                  "});",
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set(\"current_credits\", String(pm.response.json().credits));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{api_key}}",
+                "type": "text",
+                "description": "Your integration's API key (pck_…). Required on every request."
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "type": "text",
+                "description": "Required on every change. {{$guid}} makes a new key per send; to retry the same operation, send the same key again."
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 500,\n  \"reason\": \"Tournament prize\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/users/{{user_id}}/balance/add",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "{{user_id}}",
+                "balance",
+                "add"
+              ]
+            },
+            "description": "Adds credits. Requires the `add` grant and an `Idempotency-Key`.\n\nA **5% tax is withheld** from every add: the user receives `amount` × 95%, rounded down (`amount: 500` credits 475; `amount: 1` credits nothing and records no transaction). `transaction.change` is what the user actually received.\n\n| Field | Type | Rules |\n|---|---|---|\n| `amount` | integer | 1 … 2,147,483,647 |\n| `reason` | string or null | optional; 1–100 UTF-16 code units; no control, separator or invisible characters; shown in the user's credit history |\n\nErrors: `400 invalid_request`/`invalid_json`/`idempotency_key_required`/`invalid_idempotency_key`, `401`, `403 operation_not_allowed`, `404 user_not_found`, `409 balance_limit_exceeded`, `409 idempotency_key_reused`, `413`, `429`, `503`."
+          },
+          "response": [
+            {
+              "name": "200 OK — applied",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{api_key}}",
+                    "type": "text",
+                    "description": "Your integration's API key (pck_…). Required on every request."
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}",
+                    "type": "text",
+                    "description": "Required on every change. {{$guid}} makes a new key per send; to retry the same operation, send the same key again."
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"amount\": 500,\n  \"reason\": \"Tournament prize\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/users/{{user_id}}/balance/add",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{user_id}}",
+                    "balance",
+                    "add"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                },
+                {
+                  "key": "X-RateLimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-RateLimit-Remaining",
+                  "value": "57"
+                },
+                {
+                  "key": "X-RateLimit-Reset",
+                  "value": "42"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"user_id\": \"123456789012345678\",\n  \"credits\": 1475,\n  \"transaction\": {\n    \"id\": \"5b2f1c9e-8a7d-8e3f-9c1b-4d6e8f0a2b3c\",\n    \"operation\": \"add\",\n    \"change\": 475,\n    \"balance_before\": 1000,\n    \"balance_after\": 1475,\n    \"reason\": \"Tournament prize\",\n    \"created_at\": \"2026-10-31T16:00:00.123Z\"\n  },\n  \"idempotent_replay\": false\n}"
+            },
+            {
+              "name": "200 OK — replayed (same Idempotency-Key)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{api_key}}",
+                    "type": "text",
+                    "description": "Your integration's API key (pck_…). Required on every request."
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}",
+                    "type": "text",
+                    "description": "Required on every change. {{$guid}} makes a new key per send; to retry the same operation, send the same key again."
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"amount\": 500,\n  \"reason\": \"Tournament prize\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/users/{{user_id}}/balance/add",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{user_id}}",
+                    "balance",
+                    "add"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                },
+                {
+                  "key": "X-RateLimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-RateLimit-Remaining",
+                  "value": "57"
+                },
+                {
+                  "key": "X-RateLimit-Reset",
+                  "value": "42"
+                },
+                {
+                  "key": "Idempotent-Replayed",
+                  "value": "true"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"user_id\": \"123456789012345678\",\n  \"credits\": 1275,\n  \"transaction\": {\n    \"id\": \"5b2f1c9e-8a7d-8e3f-9c1b-4d6e8f0a2b3c\",\n    \"operation\": \"add\",\n    \"change\": 475,\n    \"balance_before\": 1000,\n    \"balance_after\": 1475,\n    \"reason\": \"Tournament prize\",\n    \"created_at\": \"2026-10-31T16:00:00.123Z\"\n  },\n  \"idempotent_replay\": true\n}"
+            },
+            {
+              "name": "400 idempotency_key_required",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{api_key}}",
+                    "type": "text",
+                    "description": "Your integration's API key (pck_…). Required on every request."
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}",
+                    "type": "text",
+                    "description": "Required on every change. {{$guid}} makes a new key per send; to retry the same operation, send the same key again."
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"amount\": 500,\n  \"reason\": \"Tournament prize\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/users/{{user_id}}/balance/add",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{user_id}}",
+                    "balance",
+                    "add"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                },
+                {
+                  "key": "X-RateLimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-RateLimit-Remaining",
+                  "value": "57"
+                },
+                {
+                  "key": "X-RateLimit-Reset",
+                  "value": "42"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"idempotency_key_required\",\n    \"message\": \"This operation requires an Idempotency-Key header.\",\n    \"request_id\": \"0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55\"\n  }\n}"
+            },
+            {
+              "name": "400 invalid_request — validation",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{api_key}}",
+                    "type": "text",
+                    "description": "Your integration's API key (pck_…). Required on every request."
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}",
+                    "type": "text",
+                    "description": "Required on every change. {{$guid}} makes a new key per send; to retry the same operation, send the same key again."
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"amount\": 0\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/users/{{user_id}}/balance/add",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{user_id}}",
+                    "balance",
+                    "add"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                },
+                {
+                  "key": "X-RateLimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-RateLimit-Remaining",
+                  "value": "57"
+                },
+                {
+                  "key": "X-RateLimit-Reset",
+                  "value": "42"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"invalid_request\",\n    \"message\": \"The request body is invalid.\",\n    \"details\": [\n      {\n        \"field\": \"amount\",\n        \"issue\": \"must be at least 1\"\n      }\n    ],\n    \"request_id\": \"0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55\"\n  }\n}"
+            },
+            {
+              "name": "403 operation_not_allowed",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{api_key}}",
+                    "type": "text",
+                    "description": "Your integration's API key (pck_…). Required on every request."
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}",
+                    "type": "text",
+                    "description": "Required on every change. {{$guid}} makes a new key per send; to retry the same operation, send the same key again."
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"amount\": 500,\n  \"reason\": \"Tournament prize\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/users/{{user_id}}/balance/add",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{user_id}}",
+                    "balance",
+                    "add"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"operation_not_allowed\",\n    \"message\": \"This integration is not allowed to add credits.\",\n    \"operation\": \"add\",\n    \"request_id\": \"0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55\"\n  }\n}"
+            },
+            {
+              "name": "409 balance_limit_exceeded",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{api_key}}",
+                    "type": "text",
+                    "description": "Your integration's API key (pck_…). Required on every request."
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}",
+                    "type": "text",
+                    "description": "Required on every change. {{$guid}} makes a new key per send; to retry the same operation, send the same key again."
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"amount\": 500,\n  \"reason\": \"Tournament prize\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/users/{{user_id}}/balance/add",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{user_id}}",
+                    "balance",
+                    "add"
+                  ]
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                },
+                {
+                  "key": "X-RateLimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-RateLimit-Remaining",
+                  "value": "57"
+                },
+                {
+                  "key": "X-RateLimit-Reset",
+                  "value": "42"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"balance_limit_exceeded\",\n    \"message\": \"A balance cannot exceed 9007199254740991 credits.\",\n    \"credits\": 9007199254740400,\n    \"max_credits\": 9007199254740991,\n    \"request_id\": \"0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55\"\n  }\n}"
+            },
+            {
+              "name": "409 idempotency_key_reused",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{api_key}}",
+                    "type": "text",
+                    "description": "Your integration's API key (pck_…). Required on every request."
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}",
+                    "type": "text",
+                    "description": "Required on every change. {{$guid}} makes a new key per send; to retry the same operation, send the same key again."
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"amount\": 500,\n  \"reason\": \"Tournament prize\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/users/{{user_id}}/balance/add",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{user_id}}",
+                    "balance",
+                    "add"
+                  ]
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                },
+                {
+                  "key": "X-RateLimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-RateLimit-Remaining",
+                  "value": "57"
+                },
+                {
+                  "key": "X-RateLimit-Reset",
+                  "value": "42"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"idempotency_key_reused\",\n    \"message\": \"This Idempotency-Key was already used for a different request.\",\n    \"request_id\": \"0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Deduct credits",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"the deduct was applied\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"the response carries the transaction\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.user_id).to.eql(pm.variables.get(\"user_id\"));",
+                  "  pm.expect(body.transaction.operation).to.eql(\"deduct\");",
+                  "});",
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set(\"current_credits\", String(pm.response.json().credits));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{api_key}}",
+                "type": "text",
+                "description": "Your integration's API key (pck_…). Required on every request."
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "type": "text",
+                "description": "Required on every change. {{$guid}} makes a new key per send; to retry the same operation, send the same key again."
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 200,\n  \"reason\": \"Arena entry fee\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/users/{{user_id}}/balance/deduct",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "{{user_id}}",
+                "balance",
+                "deduct"
+              ]
+            },
+            "description": "Deducts credits only if the balance covers them — never below 0. Requires the `deduct` grant and an `Idempotency-Key`.\n\nBody as **Add credits**. A balance that does not cover `amount` answers `409 insufficient_credits` with `credits` and `required`; nothing changes."
+          },
+          "response": [
+            {
+              "name": "200 OK — applied",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{api_key}}",
+                    "type": "text",
+                    "description": "Your integration's API key (pck_…). Required on every request."
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}",
+                    "type": "text",
+                    "description": "Required on every change. {{$guid}} makes a new key per send; to retry the same operation, send the same key again."
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"amount\": 200,\n  \"reason\": \"Arena entry fee\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/users/{{user_id}}/balance/deduct",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{user_id}}",
+                    "balance",
+                    "deduct"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                },
+                {
+                  "key": "X-RateLimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-RateLimit-Remaining",
+                  "value": "57"
+                },
+                {
+                  "key": "X-RateLimit-Reset",
+                  "value": "42"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"user_id\": \"123456789012345678\",\n  \"credits\": 1275,\n  \"transaction\": {\n    \"id\": \"0e4b8f1a-2c3d-8e5f-a6b7-c8d9e0f1a2b3\",\n    \"operation\": \"deduct\",\n    \"change\": -200,\n    \"balance_before\": 1475,\n    \"balance_after\": 1275,\n    \"reason\": \"Arena entry fee\",\n    \"created_at\": \"2026-10-31T16:01:10.456Z\"\n  },\n  \"idempotent_replay\": false\n}"
+            },
+            {
+              "name": "409 insufficient_credits",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{api_key}}",
+                    "type": "text",
+                    "description": "Your integration's API key (pck_…). Required on every request."
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}",
+                    "type": "text",
+                    "description": "Required on every change. {{$guid}} makes a new key per send; to retry the same operation, send the same key again."
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"amount\": 5000,\n  \"reason\": \"Arena entry fee\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/users/{{user_id}}/balance/deduct",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{user_id}}",
+                    "balance",
+                    "deduct"
+                  ]
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                },
+                {
+                  "key": "X-RateLimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-RateLimit-Remaining",
+                  "value": "57"
+                },
+                {
+                  "key": "X-RateLimit-Reset",
+                  "value": "42"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"insufficient_credits\",\n    \"message\": \"The balance does not cover this deduction.\",\n    \"credits\": 1275,\n    \"required\": 5000,\n    \"request_id\": \"0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Set an exact balance",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"the set was applied\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"the response carries the transaction\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.user_id).to.eql(pm.variables.get(\"user_id\"));",
+                  "  pm.expect(body.transaction.operation).to.eql(\"set\");",
+                  "});",
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set(\"current_credits\", String(pm.response.json().credits));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{api_key}}",
+                "type": "text",
+                "description": "Your integration's API key (pck_…). Required on every request."
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "type": "text",
+                "description": "Required on every change. {{$guid}} makes a new key per send; to retry the same operation, send the same key again."
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"credits\": {{target_credits}},\n  \"expected_credits\": {{current_credits}},\n  \"reason\": \"Season 7 migration\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/users/{{user_id}}/balance",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "{{user_id}}",
+                "balance"
+              ]
+            },
+            "description": "Sets the balance to `credits`, but only if it currently equals `expected_credits` (compare-and-set). Requires the `set` grant and an `Idempotency-Key`.\n\n`expected_credits` comes from `current_credits`, kept up to date by every balance response. `credits` comes from `target_credits`.\n\n| Field | Type | Rules |\n|---|---|---|\n| `credits` | integer | 0 … 2,147,483,647 — the new balance |\n| `expected_credits` | integer | 0 … 2,147,483,647 — the balance you believe it has now |\n| `reason` | string or null | optional, as for add |\n\nA changed balance answers `409 balance_conflict` with the current `credits`; nothing is written. Setting the current value writes nothing and returns `transaction: null`."
+          },
+          "response": [
+            {
+              "name": "200 OK — applied",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{api_key}}",
+                    "type": "text",
+                    "description": "Your integration's API key (pck_…). Required on every request."
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}",
+                    "type": "text",
+                    "description": "Required on every change. {{$guid}} makes a new key per send; to retry the same operation, send the same key again."
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"credits\": {{target_credits}},\n  \"expected_credits\": {{current_credits}},\n  \"reason\": \"Season 7 migration\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/users/{{user_id}}/balance",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{user_id}}",
+                    "balance"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                },
+                {
+                  "key": "X-RateLimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-RateLimit-Remaining",
+                  "value": "57"
+                },
+                {
+                  "key": "X-RateLimit-Reset",
+                  "value": "42"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"user_id\": \"123456789012345678\",\n  \"credits\": 2000,\n  \"transaction\": {\n    \"id\": \"9a8b7c6d-5e4f-8a3b-9c2d-1e0f9a8b7c6d\",\n    \"operation\": \"set\",\n    \"change\": 725,\n    \"balance_before\": 1275,\n    \"balance_after\": 2000,\n    \"reason\": \"Season 7 migration\",\n    \"created_at\": \"2026-10-31T16:02:00.000Z\"\n  },\n  \"idempotent_replay\": false\n}"
+            },
+            {
+              "name": "200 OK — already at that value (nothing written)",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{api_key}}",
+                    "type": "text",
+                    "description": "Your integration's API key (pck_…). Required on every request."
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}",
+                    "type": "text",
+                    "description": "Required on every change. {{$guid}} makes a new key per send; to retry the same operation, send the same key again."
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"credits\": {{target_credits}},\n  \"expected_credits\": {{current_credits}},\n  \"reason\": \"Season 7 migration\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/users/{{user_id}}/balance",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{user_id}}",
+                    "balance"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                },
+                {
+                  "key": "X-RateLimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-RateLimit-Remaining",
+                  "value": "57"
+                },
+                {
+                  "key": "X-RateLimit-Reset",
+                  "value": "42"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"user_id\": \"123456789012345678\",\n  \"credits\": 1275,\n  \"transaction\": null,\n  \"idempotent_replay\": false\n}"
+            },
+            {
+              "name": "409 balance_conflict",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{api_key}}",
+                    "type": "text",
+                    "description": "Your integration's API key (pck_…). Required on every request."
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}",
+                    "type": "text",
+                    "description": "Required on every change. {{$guid}} makes a new key per send; to retry the same operation, send the same key again."
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"credits\": {{target_credits}},\n  \"expected_credits\": {{current_credits}},\n  \"reason\": \"Season 7 migration\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/users/{{user_id}}/balance",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{user_id}}",
+                    "balance"
+                  ]
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                },
+                {
+                  "key": "X-RateLimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-RateLimit-Remaining",
+                  "value": "57"
+                },
+                {
+                  "key": "X-RateLimit-Reset",
+                  "value": "42"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"balance_conflict\",\n    \"message\": \"The balance is not expected_credits; read it again before retrying.\",\n    \"credits\": 1450,\n    \"request_id\": \"0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Reset the balance",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"the reset was applied\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"the response carries the transaction\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.user_id).to.eql(pm.variables.get(\"user_id\"));",
+                  "  pm.expect(body.transaction.operation).to.eql(\"reset\");",
+                  "});",
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set(\"current_credits\", String(pm.response.json().credits));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{api_key}}",
+                "type": "text",
+                "description": "Your integration's API key (pck_…). Required on every request."
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "type": "text",
+                "description": "Required on every change. {{$guid}} makes a new key per send; to retry the same operation, send the same key again."
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users/{{user_id}}/balance?expected_credits={{current_credits}}&reason=Season reset",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "{{user_id}}",
+                "balance"
+              ],
+              "query": [
+                {
+                  "key": "expected_credits",
+                  "value": "{{current_credits}}",
+                  "description": "Required. The balance you believe it has now (digits only)."
+                },
+                {
+                  "key": "reason",
+                  "value": "Season reset",
+                  "description": "Optional, URL-encoded; shown in the user's credit history."
+                }
+              ]
+            },
+            "description": "Resets the balance to 0, but only if it currently equals `expected_credits`. Requires the `reset` grant and an `Idempotency-Key`. Parameters go in the query string; a body is ignored.\n\nErrors as **Set an exact balance**."
+          },
+          "response": [
+            {
+              "name": "200 OK — applied",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{api_key}}",
+                    "type": "text",
+                    "description": "Your integration's API key (pck_…). Required on every request."
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}",
+                    "type": "text",
+                    "description": "Required on every change. {{$guid}} makes a new key per send; to retry the same operation, send the same key again."
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/users/{{user_id}}/balance?expected_credits={{current_credits}}&reason=Season reset",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{user_id}}",
+                    "balance"
+                  ],
+                  "query": [
+                    {
+                      "key": "expected_credits",
+                      "value": "{{current_credits}}",
+                      "description": "Required. The balance you believe it has now (digits only)."
+                    },
+                    {
+                      "key": "reason",
+                      "value": "Season reset",
+                      "description": "Optional, URL-encoded; shown in the user's credit history."
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                },
+                {
+                  "key": "X-RateLimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-RateLimit-Remaining",
+                  "value": "57"
+                },
+                {
+                  "key": "X-RateLimit-Reset",
+                  "value": "42"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"user_id\": \"123456789012345678\",\n  \"credits\": 0,\n  \"transaction\": {\n    \"id\": \"1f2e3d4c-5b6a-8f9e-8d7c-6b5a4f3e2d1c\",\n    \"operation\": \"reset\",\n    \"change\": -2000,\n    \"balance_before\": 2000,\n    \"balance_after\": 0,\n    \"reason\": \"Season reset\",\n    \"created_at\": \"2026-10-31T16:03:00.000Z\"\n  },\n  \"idempotent_replay\": false\n}"
+            },
+            {
+              "name": "400 invalid_request — expected_credits missing",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{api_key}}",
+                    "type": "text",
+                    "description": "Your integration's API key (pck_…). Required on every request."
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}",
+                    "type": "text",
+                    "description": "Required on every change. {{$guid}} makes a new key per send; to retry the same operation, send the same key again."
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/users/{{user_id}}/balance",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{user_id}}",
+                    "balance"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                },
+                {
+                  "key": "X-RateLimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-RateLimit-Remaining",
+                  "value": "57"
+                },
+                {
+                  "key": "X-RateLimit-Reset",
+                  "value": "42"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"invalid_request\",\n    \"message\": \"The request query is invalid.\",\n    \"details\": [\n      {\n        \"field\": \"expected_credits\",\n        \"issue\": \"is required\"\n      }\n    ],\n    \"request_id\": \"0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55\"\n  }\n}"
+            },
+            {
+              "name": "409 balance_conflict",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{api_key}}",
+                    "type": "text",
+                    "description": "Your integration's API key (pck_…). Required on every request."
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}",
+                    "type": "text",
+                    "description": "Required on every change. {{$guid}} makes a new key per send; to retry the same operation, send the same key again."
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/users/{{user_id}}/balance?expected_credits={{current_credits}}&reason=Season reset",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{user_id}}",
+                    "balance"
+                  ],
+                  "query": [
+                    {
+                      "key": "expected_credits",
+                      "value": "{{current_credits}}",
+                      "description": "Required. The balance you believe it has now (digits only)."
+                    },
+                    {
+                      "key": "reason",
+                      "value": "Season reset",
+                      "description": "Optional, URL-encoded; shown in the user's credit history."
+                    }
+                  ]
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                },
+                {
+                  "key": "X-RateLimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-RateLimit-Remaining",
+                  "value": "57"
+                },
+                {
+                  "key": "X-RateLimit-Reset",
+                  "value": "42"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"balance_conflict\",\n    \"message\": \"The balance is not expected_credits; read it again before retrying.\",\n    \"credits\": 1950,\n    \"request_id\": \"0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Idempotent retries",
+      "description": "Shows why a retry must reuse its Idempotency-Key: the second request is answered from the ledger instead of being applied again.",
+      "item": [
+        {
+          "name": "Add credits — first attempt",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"replay_key\", \"postman-\" + pm.variables.replaceIn(\"{{$guid}}\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"the add was applied\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"the response carries the transaction\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.user_id).to.eql(pm.variables.get(\"user_id\"));",
+                  "  pm.expect(body.transaction.operation).to.eql(\"add\");",
+                  "});",
+                  "pm.test(\"the user received 95% of the amount, rounded down\", function () {",
+                  "  const amount = JSON.parse(pm.request.body.raw).amount;",
+                  "  pm.expect(pm.response.json().transaction.change).to.eql(Math.floor(amount * 95 / 100));",
+                  "});",
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set(\"current_credits\", String(pm.response.json().credits));",
+                  "}",
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set(\"first_transaction_id\", pm.response.json().transaction.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{api_key}}",
+                "type": "text",
+                "description": "Your integration's API key (pck_…). Required on every request."
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{replay_key}}",
+                "type": "text",
+                "description": "The same key on both requests of this folder."
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 50,\n  \"reason\": \"Daily quest reward\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/users/{{user_id}}/balance/add",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "{{user_id}}",
+                "balance",
+                "add"
+              ]
+            },
+            "description": "Adds 50 credits under a fresh Idempotency-Key, saved to `replay_key`."
+          },
+          "response": [
+            {
+              "name": "200 OK — applied",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{api_key}}",
+                    "type": "text",
+                    "description": "Your integration's API key (pck_…). Required on every request."
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{replay_key}}",
+                    "type": "text",
+                    "description": "The same key on both requests of this folder."
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"amount\": 50,\n  \"reason\": \"Daily quest reward\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/users/{{user_id}}/balance/add",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{user_id}}",
+                    "balance",
+                    "add"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                },
+                {
+                  "key": "X-RateLimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-RateLimit-Remaining",
+                  "value": "57"
+                },
+                {
+                  "key": "X-RateLimit-Reset",
+                  "value": "42"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"user_id\": \"123456789012345678\",\n  \"credits\": 47,\n  \"transaction\": {\n    \"id\": \"6c1d2e3f-4a5b-8c6d-9e7f-8a9b0c1d2e3f\",\n    \"operation\": \"add\",\n    \"change\": 47,\n    \"balance_before\": 0,\n    \"balance_after\": 47,\n    \"reason\": \"Daily quest reward\",\n    \"created_at\": \"2026-10-31T16:04:00.000Z\"\n  },\n  \"idempotent_replay\": false\n}"
+            }
+          ]
+        },
+        {
+          "name": "Add credits — retry with the same key",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"the retry is answered\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"it is a replay of the first attempt, not a second change\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(pm.response.headers.get(\"Idempotent-Replayed\")).to.eql(\"true\");",
+                  "  pm.expect(body.idempotent_replay).to.eql(true);",
+                  "  pm.expect(body.transaction.id).to.eql(pm.variables.get(\"first_transaction_id\"));",
+                  "});",
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set(\"current_credits\", String(pm.response.json().credits));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{api_key}}",
+                "type": "text",
+                "description": "Your integration's API key (pck_…). Required on every request."
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{replay_key}}",
+                "type": "text",
+                "description": "The same key on both requests of this folder."
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 50,\n  \"reason\": \"Daily quest reward\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/users/{{user_id}}/balance/add",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "{{user_id}}",
+                "balance",
+                "add"
+              ]
+            },
+            "description": "Sends the identical request with the same key. The credits are not added again: the response repeats the first transaction, with `Idempotent-Replayed: true` and `idempotent_replay: true`."
+          },
+          "response": [
+            {
+              "name": "200 OK — replayed",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{api_key}}",
+                    "type": "text",
+                    "description": "Your integration's API key (pck_…). Required on every request."
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{replay_key}}",
+                    "type": "text",
+                    "description": "The same key on both requests of this folder."
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"amount\": 50,\n  \"reason\": \"Daily quest reward\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/users/{{user_id}}/balance/add",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{user_id}}",
+                    "balance",
+                    "add"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                },
+                {
+                  "key": "X-RateLimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-RateLimit-Remaining",
+                  "value": "57"
+                },
+                {
+                  "key": "X-RateLimit-Reset",
+                  "value": "42"
+                },
+                {
+                  "key": "Idempotent-Replayed",
+                  "value": "true"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"user_id\": \"123456789012345678\",\n  \"credits\": 47,\n  \"transaction\": {\n    \"id\": \"6c1d2e3f-4a5b-8c6d-9e7f-8a9b0c1d2e3f\",\n    \"operation\": \"add\",\n    \"change\": 47,\n    \"balance_before\": 0,\n    \"balance_after\": 47,\n    \"reason\": \"Daily quest reward\",\n    \"created_at\": \"2026-10-31T16:04:00.000Z\"\n  },\n  \"idempotent_replay\": true\n}"
+            },
+            {
+              "name": "409 idempotency_key_reused — same key, different request",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{api_key}}",
+                    "type": "text",
+                    "description": "Your integration's API key (pck_…). Required on every request."
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{replay_key}}",
+                    "type": "text",
+                    "description": "The same key on both requests of this folder."
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"amount\": 60,\n  \"reason\": \"Daily quest reward\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/users/{{user_id}}/balance/add",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{user_id}}",
+                    "balance",
+                    "add"
+                  ]
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                },
+                {
+                  "key": "X-RateLimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-RateLimit-Remaining",
+                  "value": "57"
+                },
+                {
+                  "key": "X-RateLimit-Reset",
+                  "value": "42"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"idempotency_key_reused\",\n    \"message\": \"This Idempotency-Key was already used for a different request.\",\n    \"request_id\": \"0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Transfers",
+      "description": "Moves credits between two users, with a 5% tax withheld automatically. The sender is `user_id`, the recipient is `recipient_user_id` (set it in the environment). The sender needs at least the amount in their balance.",
+      "item": [
+        {
+          "name": "Transfer credits",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"recipient_user_id\")) {",
+                  "  console.warn(\"recipient_user_id is not set: set it in the environment to the Discord user id of the BadBot account that receives the transfer.\");",
+                  "}",
+                  "if (pm.variables.get(\"recipient_user_id\") === pm.variables.get(\"user_id\")) {",
+                  "  console.warn(\"recipient_user_id equals user_id: a transfer needs two different users.\");",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"the transfer was applied\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"the response carries the transfer between the two users\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.transaction.operation).to.eql(\"transfer\");",
+                  "  pm.expect(body.transaction.from_user_id).to.eql(pm.variables.get(\"user_id\"));",
+                  "  pm.expect(body.transaction.to_user_id).to.eql(pm.variables.get(\"recipient_user_id\"));",
+                  "  pm.expect(body.from.user_id).to.eql(pm.variables.get(\"user_id\"));",
+                  "  pm.expect(body.to.user_id).to.eql(pm.variables.get(\"recipient_user_id\"));",
+                  "});",
+                  "pm.test(\"the sender paid the full amount and the recipient received 95% of it, rounded down\", function () {",
+                  "  const amount = JSON.parse(pm.request.body.raw).amount;",
+                  "  const received = Math.floor(amount * 95 / 100);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.transaction.amount).to.eql(amount);",
+                  "  pm.expect(body.transaction.received).to.eql(received);",
+                  "  pm.expect(body.transaction.tax).to.eql(amount - received);",
+                  "});",
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set(\"current_credits\", String(pm.response.json().from.credits));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{api_key}}",
+                "type": "text",
+                "description": "Your integration's API key (pck_…). Required on every request."
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "type": "text",
+                "description": "Required on every change. {{$guid}} makes a new key per send; to retry the same operation, send the same key again."
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"from_user_id\": \"{{user_id}}\",\n  \"to_user_id\": \"{{recipient_user_id}}\",\n  \"amount\": 100,\n  \"reason\": \"Trade settlement\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/transfers",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "transfers"
+              ]
+            },
+            "description": "Moves credits from `user_id` (the sender) to `recipient_user_id` and withholds a **5% tax** automatically: the sender is debited the full `amount`, the recipient receives `amount` minus the tax (rounded down), and the tax is removed from circulation. Both balances change in one transaction. Requires the `transfer` grant and an `Idempotency-Key` (scoped to the integration and the sender).\n\n| Field | Type | Rules |\n|---|---|---|\n| `from_user_id` | string | required; a Discord user id (the sender) |\n| `to_user_id` | string | required; a Discord user id (the recipient); must differ from `from_user_id` |\n| `amount` | integer | required; 2 … 2,147,483,647; what the sender pays, tax included |\n| `reason` | string or null | optional; 1–100 UTF-16 code units; no control, separator or invisible characters; shown in the credit history |\n\nNeither user may be BadBot's own account. The request counts against the per-user rate limit of **both** users.\n\nErrors: `400 invalid_request`/`invalid_json`/`idempotency_key_required`/`invalid_idempotency_key`, `401`, `403 operation_not_allowed`/`account_restricted` and `404 user_not_found` (either user; the body names the `user_id`), `409 insufficient_credits`, `409 balance_limit_exceeded` (the recipient), `409 idempotency_key_reused`, `413`, `429`, `503`."
+          },
+          "response": [
+            {
+              "name": "200 OK — applied",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{api_key}}",
+                    "type": "text",
+                    "description": "Your integration's API key (pck_…). Required on every request."
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}",
+                    "type": "text",
+                    "description": "Required on every change. {{$guid}} makes a new key per send; to retry the same operation, send the same key again."
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"amount\": 500,\n  \"reason\": \"Tournament prize\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/users/{{user_id}}/balance/add",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{user_id}}",
+                    "balance",
+                    "add"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                },
+                {
+                  "key": "X-RateLimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-RateLimit-Remaining",
+                  "value": "57"
+                },
+                {
+                  "key": "X-RateLimit-Reset",
+                  "value": "42"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"transaction\": {\n    \"id\": \"3d5f7a9b-1c2e-8b4d-a6f8-0a2c4e6f8a1b\",\n    \"operation\": \"transfer\",\n    \"from_user_id\": \"123456789012345678\",\n    \"to_user_id\": \"223456789012345678\",\n    \"amount\": 100,\n    \"tax\": 5,\n    \"received\": 95,\n    \"reason\": \"Trade settlement\",\n    \"created_at\": \"2026-11-18T16:00:00.123Z\"\n  },\n  \"from\": {\n    \"user_id\": \"123456789012345678\",\n    \"credits\": 900\n  },\n  \"to\": {\n    \"user_id\": \"223456789012345678\",\n    \"credits\": 145\n  },\n  \"idempotent_replay\": false\n}"
+            },
+            {
+              "name": "200 OK — replayed (same Idempotency-Key)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{api_key}}",
+                    "type": "text",
+                    "description": "Your integration's API key (pck_…). Required on every request."
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}",
+                    "type": "text",
+                    "description": "Required on every change. {{$guid}} makes a new key per send; to retry the same operation, send the same key again."
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"amount\": 500,\n  \"reason\": \"Tournament prize\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/users/{{user_id}}/balance/add",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{user_id}}",
+                    "balance",
+                    "add"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                },
+                {
+                  "key": "X-RateLimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-RateLimit-Remaining",
+                  "value": "57"
+                },
+                {
+                  "key": "X-RateLimit-Reset",
+                  "value": "42"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"transaction\": {\n    \"id\": \"3d5f7a9b-1c2e-8b4d-a6f8-0a2c4e6f8a1b\",\n    \"operation\": \"transfer\",\n    \"from_user_id\": \"123456789012345678\",\n    \"to_user_id\": \"223456789012345678\",\n    \"amount\": 100,\n    \"tax\": 5,\n    \"received\": 95,\n    \"reason\": \"Trade settlement\",\n    \"created_at\": \"2026-11-18T16:00:00.123Z\"\n  },\n  \"from\": {\n    \"user_id\": \"123456789012345678\",\n    \"credits\": 400\n  },\n  \"to\": {\n    \"user_id\": \"223456789012345678\",\n    \"credits\": 395\n  },\n  \"idempotent_replay\": true\n}"
+            },
+            {
+              "name": "400 idempotency_key_required",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{api_key}}",
+                    "type": "text",
+                    "description": "Your integration's API key (pck_…). Required on every request."
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}",
+                    "type": "text",
+                    "description": "Required on every change. {{$guid}} makes a new key per send; to retry the same operation, send the same key again."
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"amount\": 500,\n  \"reason\": \"Tournament prize\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/users/{{user_id}}/balance/add",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{user_id}}",
+                    "balance",
+                    "add"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                },
+                {
+                  "key": "X-RateLimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-RateLimit-Remaining",
+                  "value": "57"
+                },
+                {
+                  "key": "X-RateLimit-Reset",
+                  "value": "42"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"idempotency_key_required\",\n    \"message\": \"This operation requires an Idempotency-Key header.\",\n    \"request_id\": \"0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55\"\n  }\n}"
+            },
+            {
+              "name": "400 invalid_request — validation",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{api_key}}",
+                    "type": "text",
+                    "description": "Your integration's API key (pck_…). Required on every request."
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}",
+                    "type": "text",
+                    "description": "Required on every change. {{$guid}} makes a new key per send; to retry the same operation, send the same key again."
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"amount\": 500,\n  \"reason\": \"Tournament prize\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/users/{{user_id}}/balance/add",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{user_id}}",
+                    "balance",
+                    "add"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                },
+                {
+                  "key": "X-RateLimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-RateLimit-Remaining",
+                  "value": "57"
+                },
+                {
+                  "key": "X-RateLimit-Reset",
+                  "value": "42"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"invalid_request\",\n    \"message\": \"The request body is invalid.\",\n    \"details\": [\n      {\n        \"field\": \"to_user_id\",\n        \"issue\": \"must differ from from_user_id\"\n      }\n    ],\n    \"request_id\": \"0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55\"\n  }\n}"
+            },
+            {
+              "name": "403 operation_not_allowed",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{api_key}}",
+                    "type": "text",
+                    "description": "Your integration's API key (pck_…). Required on every request."
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}",
+                    "type": "text",
+                    "description": "Required on every change. {{$guid}} makes a new key per send; to retry the same operation, send the same key again."
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"amount\": 500,\n  \"reason\": \"Tournament prize\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/users/{{user_id}}/balance/add",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{user_id}}",
+                    "balance",
+                    "add"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                },
+                {
+                  "key": "X-RateLimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-RateLimit-Remaining",
+                  "value": "57"
+                },
+                {
+                  "key": "X-RateLimit-Reset",
+                  "value": "42"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"operation_not_allowed\",\n    \"message\": \"This integration is not allowed to transfer credits.\",\n    \"operation\": \"transfer\",\n    \"request_id\": \"0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55\"\n  }\n}"
+            },
+            {
+              "name": "403 account_restricted",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{api_key}}",
+                    "type": "text",
+                    "description": "Your integration's API key (pck_…). Required on every request."
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}",
+                    "type": "text",
+                    "description": "Required on every change. {{$guid}} makes a new key per send; to retry the same operation, send the same key again."
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"amount\": 500,\n  \"reason\": \"Tournament prize\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/users/{{user_id}}/balance/add",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{user_id}}",
+                    "balance",
+                    "add"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                },
+                {
+                  "key": "X-RateLimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-RateLimit-Remaining",
+                  "value": "57"
+                },
+                {
+                  "key": "X-RateLimit-Reset",
+                  "value": "42"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"account_restricted\",\n    \"message\": \"This BadBot account is restricted and cannot use the Credits API.\",\n    \"user_id\": \"223456789012345678\",\n    \"request_id\": \"0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55\"\n  }\n}"
+            },
+            {
+              "name": "404 user_not_found",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{api_key}}",
+                    "type": "text",
+                    "description": "Your integration's API key (pck_…). Required on every request."
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}",
+                    "type": "text",
+                    "description": "Required on every change. {{$guid}} makes a new key per send; to retry the same operation, send the same key again."
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"amount\": 500,\n  \"reason\": \"Tournament prize\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/users/{{user_id}}/balance/add",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{user_id}}",
+                    "balance",
+                    "add"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                },
+                {
+                  "key": "X-RateLimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-RateLimit-Remaining",
+                  "value": "57"
+                },
+                {
+                  "key": "X-RateLimit-Reset",
+                  "value": "42"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"user_not_found\",\n    \"message\": \"The user has no BadBot account.\",\n    \"user_id\": \"223456789012345678\",\n    \"request_id\": \"0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55\"\n  }\n}"
+            },
+            {
+              "name": "409 insufficient_credits",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{api_key}}",
+                    "type": "text",
+                    "description": "Your integration's API key (pck_…). Required on every request."
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}",
+                    "type": "text",
+                    "description": "Required on every change. {{$guid}} makes a new key per send; to retry the same operation, send the same key again."
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"amount\": 500,\n  \"reason\": \"Tournament prize\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/users/{{user_id}}/balance/add",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{user_id}}",
+                    "balance",
+                    "add"
+                  ]
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                },
+                {
+                  "key": "X-RateLimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-RateLimit-Remaining",
+                  "value": "57"
+                },
+                {
+                  "key": "X-RateLimit-Reset",
+                  "value": "42"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"insufficient_credits\",\n    \"message\": \"The sender's balance does not cover this transfer.\",\n    \"credits\": 60,\n    \"required\": 100,\n    \"request_id\": \"0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55\"\n  }\n}"
+            },
+            {
+              "name": "409 balance_limit_exceeded",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{api_key}}",
+                    "type": "text",
+                    "description": "Your integration's API key (pck_…). Required on every request."
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}",
+                    "type": "text",
+                    "description": "Required on every change. {{$guid}} makes a new key per send; to retry the same operation, send the same key again."
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"amount\": 500,\n  \"reason\": \"Tournament prize\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/users/{{user_id}}/balance/add",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{user_id}}",
+                    "balance",
+                    "add"
+                  ]
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                },
+                {
+                  "key": "X-RateLimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-RateLimit-Remaining",
+                  "value": "57"
+                },
+                {
+                  "key": "X-RateLimit-Reset",
+                  "value": "42"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"balance_limit_exceeded\",\n    \"message\": \"A balance cannot exceed 9007199254740991 credits.\",\n    \"credits\": 9007199254740600,\n    \"max_credits\": 9007199254740991,\n    \"request_id\": \"0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55\"\n  }\n}"
+            },
+            {
+              "name": "409 idempotency_key_reused",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{api_key}}",
+                    "type": "text",
+                    "description": "Your integration's API key (pck_…). Required on every request."
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{$guid}}",
+                    "type": "text",
+                    "description": "Required on every change. {{$guid}} makes a new key per send; to retry the same operation, send the same key again."
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"amount\": 500,\n  \"reason\": \"Tournament prize\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/users/{{user_id}}/balance/add",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{user_id}}",
+                    "balance",
+                    "add"
+                  ]
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "X-Request-Id",
+                  "value": "0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                },
+                {
+                  "key": "X-RateLimit-Limit",
+                  "value": "60"
+                },
+                {
+                  "key": "X-RateLimit-Remaining",
+                  "value": "57"
+                },
+                {
+                  "key": "X-RateLimit-Reset",
+                  "value": "42"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"idempotency_key_reused\",\n    \"message\": \"This Idempotency-Key was already used for a different request.\",\n    \"request_id\": \"0b8e9a4e-3f0c-4a1e-9f0e-6d3c1f2a7b55\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

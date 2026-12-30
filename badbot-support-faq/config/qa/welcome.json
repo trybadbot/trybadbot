@@ -1,0 +1,144 @@
+[
+    {
+        "type": "field",
+        "question": "How do I enable and configure welcome messages for new members?",
+        "values": [
+            {
+                "label": "Step 1: Log in to the Dashboard",
+                "values": "Open your web browser and navigate to the BadBot management dashboard. Enter your login credentials to access your account."
+            },
+            {
+                "label": "Step 2: Select Your Server",
+                "values": "In the left-hand menu, choose the server where you want to enable the welcome messages feature."
+            },
+            {
+                "label": "Step 3: Enable Welcome Messages",
+                "values": "Locate the welcome messages option in the dashboard and turn it on to begin configuring your welcome messages."
+            },
+            {
+                "label": "Step 4: Enter Welcome Message Text",
+                "values": "Write the text you want to send to new members when they join the server."
+            },
+            {
+                "label": "Step 5: Choose Message Delivery Method",
+                "values": "Decide whether you want to send the welcome message as a direct message to the new member or post it in a specific channel on the server."
+            },
+            {
+                "label": "Step 6: Save Your Configuration",
+                "values": "Ensure that you save your changes to activate the welcome messages."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "How can I send a welcome image to new members?",
+        "values": [
+            {
+                "label": "Step 1: Enable Welcome Images",
+                "values": "In the dashboard, turn on the option for sending welcome images."
+            },
+            {
+                "label": "Step 2: Choose Image Delivery Option",
+                "values": [
+                    {
+                        "text": "Select one of the three options for sending the image:",
+                        "values": [
+                            "With Text Message",
+                            "Before Text Message",
+                            "Send to a Channel"
+                        ]
+                    }
+                ]
+            },
+            {
+                "label": "Step 3: Customize Welcome Image",
+                "values": [
+                    {
+                        "text": "Use the available options to customize the welcome image:",
+                        "values": [
+                            "Background: Choose between a transparent background or an image with customizable width and height.",
+                            "Avatar: Select a square or circle avatar, and set the height, width, and coordinates.",
+                            "Username: Adjust the position, size, color, and alignment of the username on the image.",
+                            "Text: Enter the text you want displayed on the welcome image, along with its position, size, and color."
+                        ]
+                    }
+                ]
+            },
+            {
+                "label": "Step 4: Save Your Changes",
+                "values": "After customizing the welcome image, save your settings to apply the changes."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "How do I configure goodbye messages for departing members?",
+        "values": [
+            {
+                "label": "Step 1: Enable Goodbye Messages",
+                "values": "In the dashboard, turn on the option for goodbye messages to start configuring them."
+            },
+            {
+                "label": "Step 2: Enter Goodbye Message Text",
+                "values": "Write the text you want to send to members when they leave the server."
+            },
+            {
+                "label": "Step 3: Choose Goodbye Message Channel",
+                "values": "Select the channel where you want the goodbye message to be sent."
+            },
+            {
+                "label": "Step 4: Save Your Configuration",
+                "values": " Make sure to save your changes to activate the goodbye messages."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "What variables can I use in my welcome and goodbye messages?",
+        "values": [
+            {
+                "label": "Step 1: Explore Usable Variables",
+                "values": [
+                    {
+                        "text": "Ensure that your background images are less than 3MB in size for optimal performance and to avoid delays in sending the message.",
+                        "values": [
+                            "User's username: This makes the message more personal, e.g., “Welcome, {username}!”",
+                            "Server's name: Use this to give context, e.g., “Thanks for being a part of {server_name}!”"
+                        ]
+                    }
+                ]
+            },
+            {
+                "label": "Step 2: Insert Variables",
+                "values": "When crafting your welcome or goodbye messages, incorporate these variables to enhance personalization and user engagement. This adds a unique touch to each interaction."
+            },
+            {
+                "label": "Step 3: Check Available Variables",
+                "values": "Refer to the dashboard documentation or tooltips to see all available variables, as some might differ based on your server settings or the bot's capabilities."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "Are there any guidelines for the welcome image specifications?",
+        "values": [
+            {
+                "label": "Step 1: Check Image Size",
+                "values": "Ensure that your background images are less than 3MB in size for optimal performance and to avoid delays in sending the message."
+            },
+            {
+                "label": "Step 2: Supported Image Types",
+                "values": "The supported image types for welcome images are JPG, PNG, and JPEG. Note that GIFs are not currently supported, which means animated images will not work."
+            },
+            {
+                "label": "Step 3: Optimize Your Images",
+                "values": "To improve loading times and performance, consider optimizing your images before uploading. Tools like image compressors can help reduce file size without losing quality."
+            },
+            {
+                "label": "Step 4: Test the Appearance",
+                "values": "After uploading, preview the welcome image to ensure it displays correctly and complements the text message."
+            }
+        ]
+    }
+]
+

@@ -1,0 +1,118 @@
+[
+    {
+        "type": "field",
+        "question": "How can I view all mod actions taken on my server?",
+        "values": [
+            {
+                "label": "Step 1: Go to Mod Actions",
+                "values": "In the BadBot dashboard, navigate to the 'OTHER' category on your server's settings, and select 'Mod Actions'."
+            },
+            {
+                "label": "Step 2: View the Mod Actions Page",
+                "values": "The Mod Actions page will display all moderation actions taken on the server, including bans, mutes, and warnings."
+            },
+            {
+                "label": "Step 3: Use Filters",
+                "values": "Use the filters at the top (All, Bans, Mutes, Warnings) to view specific types of mod actions."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "How do I filter mod actions by type?",
+        "values": [
+            {
+                "label": "Step 1: Go to Mod Actions",
+                "values": "Access the Mod Actions page by navigating to the 'OTHER' category in your server's BadBot settings."
+            },
+            {
+                "label": "Step 2: Choose a Filter",
+                "values": "At the top of the page, select the filter you need: 'All' to view all actions, 'Bans' for only bans, 'Mutes' for mutes, or 'Warnings' for warnings."
+            },
+            {
+                "label": "Step 3: Review Filtered Actions",
+                "values": "Once you select a filter, only the selected type of action will be displayed, making it easier to review specific actions."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "How can I search for a specific user in mod actions?",
+        "values": [
+            {
+                "label": "Step 1: Use the Search Bar",
+                "values": "In the Mod Actions page, locate the search bar on the top right."
+            },
+            {
+                "label": "Step 2: Enter the Username",
+                "values": "Type in the username or user ID of the person you want to search for. The list will automatically filter to show only the relevant user's mod actions."
+            },
+            {
+                "label": "Step 3: Review the Results",
+                "values": "Once you enter the username, review the filtered actions to see details about each moderation action taken against that user."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "What information is displayed in the Mod Actions table?",
+        "values": [
+            {
+                "label": "User",
+                "values": "Shows the username and user ID of the member who was subject to the mod action."
+            },
+            {
+                "label": "Action",
+                "values": "Indicates the type of action taken, such as 'Ban', 'Mute', or 'Warning'."
+            },
+            {
+                "label": "Responsible",
+                "values": "Displays the username of the moderator who performed the action."
+            },
+            {
+                "label": "Punish Time",
+                "values": "Shows the duration of the punishment (e.g., 3 months for a ban or mute)."
+            },
+            {
+                "label": "Time Left",
+                "values": "Indicates the remaining time before the punishment expires, if applicable."
+            },
+            {
+                "label": "Punished At",
+                "values": "Displays the exact date and time when the punishment was issued."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "How can I sort mod actions by date?",
+        "values": [
+            {
+                "label": "Step 1: Go to Mod Actions",
+                "values": "In your BadBot dashboard, navigate to the Mod Actions page under the 'OTHER' category."
+            },
+            {
+                "label": "Step 2: Locate the Punished At Column",
+                "values": "Find the 'Punished At' column in the table, which shows the date and time of each action."
+            },
+            {
+                "label": "Step 3: Click to Sort",
+                "values": "Click the arrow icon next to 'Punished At' to sort the actions by date, either in ascending or descending order."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "Can I export the mod actions log?",
+        "values": [
+            {
+                "label": "Check for Export Option",
+                "values": "As of now, BadBot may not have a direct export feature on the Mod Actions page. Check the BadBot documentation or contact support for guidance on exporting logs if required."
+            },
+            {
+                "label": "Manual Record Keeping",
+                "values": "If needed, you can take screenshots or copy details from the mod actions page for record-keeping."
+            }
+        ]
+    }
+]

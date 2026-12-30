@@ -1,0 +1,72 @@
+{
+  "supportServerId": "224308865427046402",
+  "roleHierarchy": [
+    "Executive director",
+    "Operations Lead",
+    "Overseer",
+    "Senior mod",
+    "Developer",
+    "Moderator",
+    "Support",
+    "Skilled",
+    "Billing Team"
+  ],
+  "roleTimeInHours": 2,
+  "numbers": [
+    "<:number1:1303019864960794675>",
+    "<:number2:1303019863073095680>",
+    "<:number3:1303019861131137034>",
+    "<:number4:1303019859160076360>",
+    "<:number5:1303019857436213269>",
+    "<:number6:1303019854915174423>",
+    "<:number7:1303019853418074263>",
+    "<:number8:1303020819882180669>",
+    "<:number9:1303020287041863780>",
+    "<:number10:1303020837959499838>",
+    "<:number11:1303020898424590408>",
+    "<:number12:1303020914761273354>"
+  ],
+  "feedbackChannelId": "1245543358252978217",
+  "reactionEmojis": [
+    "<:check:1447362058495725771>",
+    "<:x_:1447362391682584709>"
+  ],
+  "suggestionChannelId": "1455152900522250322",
+  "nonEnglishWarning": "نتمنى منك كتابة الاقتراح باللغة الإنجليزية لنتمكن من مساعدتك وفهمك بشكل صحيح. 🌹",
+  "autoRoleUsers": [], 
+  "onlineRoleId": "1460673290614996992",
+  "staffNotificationUserId": "749895975694499930",
+  "supportChannelId": "1392573849156980747",
+  "resolvedTagId": "1394054683764719667",
+  "staffRoles": {
+    "Billing Team": "1254939153473339532",
+    "Skilled": "633747682506309643",
+    "Support": "424428808951824406",
+    "Moderator": "1229439428775247984",
+    "Developer": "743172231021985843",
+    "Senior mod": "336913504051265537",
+    "Overseer": "336913796612358152",
+    "Operations Lead": "1231413322817994792",
+    "Executive director": "1342882947329560618"
+  },
+  "languageRoles": {
+    "ar": "675070381861634048",
+    "en": "675070424748654593",
+    "tr": "675070490104037406",
+    "es": "836705505731936257",
+    "pt": "991458024403255416",
+    "ku": "1402526716471148595",
+    "fr": "1441907452000862351",
+    "international": null
+  },
+  "languageNames": {
+    "ar": "Arabic 🇸🇦",
+    "en": "English 🇬🇧",
+    "tr": "Turkish 🇹🇷",
+    "es": "Spanish 🇪🇸",
+    "pt": "Portuguese 🇧🇷",
+    "ku": "Kurdish ⚪",
+    "fr": "Français 🇫🇷",
+    "international": "International 🌐"
+  }
+}

@@ -1,0 +1,37 @@
+const knownAliases = [
+	{command: "credits", aliases: ["credit"], arabic_aliases: []},
+	{command: "rank", aliases: ["id"], arabic_aliases: ["هوية","هويه"] },
+	{command: "np", aliases: ["nowplaying", "now_playing"], arabic_aliases: ["الان"] },
+	{command: "skip", aliases: ["s"], arabic_aliases: ["تخطي","التالي"]},
+	{command: "search", aliases: ["se"] , arabic_aliases: ["بحث"]},
+	{command: "setnick", aliases: ["nick"], arabic_aliases: []},
+	{command: "play", aliases: ["p"], arabic_aliases: ["ش","شغل"]},
+	{command: "resume", aliases: [], arabic_aliases: ["كمل", "إستئناف", "استئناف"]},
+	{command: "nick", aliases: ["nick"], arabic_aliases: []},
+	{command: "stop", aliases: ["st","end",], arabic_aliases: ["ايقاف","وقف"]},
+	{command: "user", aliases: [], arabic_aliases: ["معلوماتي"] },
+	{command: "vol", aliases: ["volume"], arabic_aliases: ["صوت"]},
+	{command: "help", aliases: [], arabic_aliases: ["مساعدة"]},
+	{command: "color", aliases: [], arabic_aliases: ["لون"]},
+	{command: "colors", aliases: [], arabic_aliases: ["الوان"]},
+	{command: "pause", aliases: [], arabic_aliases:["انتظار"] },
+	{command: "repeat", aliases:["loop"] , arabic_aliases:["تكرار"] },
+	{command: "clear", aliases: [], arabic_aliases:["مسح","امسح"] },
+	{command: "ban", aliases: [], arabic_aliases: ["حظر"] },
+	{command: "kick", aliases: [], arabic_aliases:["طرد"] },
+	{command: "mute", aliases: [], arabic_aliases:["اسكت","اسكات"] },
+	{command: "move", aliases: [], arabic_aliases: ["سحب"]},
+	{command: "moveme", aliases: [], arabic_aliases:["ودني","اسحبني"] },
+	{command: "points", aliases: [], arabic_aliases:["نقاط"] },
+	{command: "unmute", aliases: [], arabic_aliases: ["تكلم"] },
+	{command: "warn", aliases: [], arabic_aliases: ["انذار"] },
+	{command: "seek", aliases: [], arabic_aliases:["تقديم"] },
+	{command: "warnings", aliases: [], arabic_aliases:["تحذيرات"] },
+	{command: "lock", aliases: [], arabic_aliases:["قفل","اقفل"] },
+	{command: "unlock", aliases: [], arabic_aliases:["افتح","فتح"] },
+	{command: "vkick", aliases:["kick_voice"], arabic_aliases: []},
+	{command: "removewarn", aliases: ["warn_remove", "unwarn"], arabic_aliases: []}
+
+];
+export default knownAliases;
+module.exports = knownAliases;

@@ -1,0 +1,97 @@
+name: Docker Build and k8s Deploy
+
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      public-sharder:
+        type: boolean
+        description: 'Deploy Public Sharder'
+        required: false
+      prime:
+        type: boolean
+        description: 'Deploy Prime'
+        required: false
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}
+  DEPLOYMENT_NAME: probot-bot
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Docker buildx
+        uses: docker/setup-buildx-action@v4
+      - name: Log into registry ${{ env.REGISTRY }}
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/staging'
+        uses: docker/login-action@v4
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract Docker metadata
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=ref,event=branch
+            type=sha,prefix={{branch}}-
+
+      - name: Build and push production image
+        id: build-and-push
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: ${{ github.ref == 'refs/heads/main' || github.ref == 'refs/heads/staging' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+
+  publish_public_sharder:
+    if: github.ref == 'refs/heads/main' && github.event.inputs.public-sharder == 'true'
+    runs-on: ubuntu-latest
+    needs: [docker]
+    steps:
+      - uses: azure/setup-kubectl@v5
+      - uses: azure/k8s-set-context@v5
+        with:
+          method: service-account
+          k8s-url: ${{ secrets.PROBOT_RKE2_K8S_URL }}
+          k8s-secret: ${{ secrets.PROBOT_RKE2_K8S_GHA_SA_SECRET }}
+      - run: kubectl set image deployment/${DEPLOYMENT_NAME}-public-sharder -n prod ${DEPLOYMENT_NAME}-public-sharder="${REGISTRY}/${IMAGE_NAME}:${{ github.ref_name }}-${GITHUB_SHA::7}"
+
+  publish_prime:
+    if: github.ref == 'refs/heads/main' && github.event.inputs.prime == 'true'
+    runs-on: ubuntu-latest
+    needs: [docker]
+    steps:
+      - uses: azure/setup-kubectl@v5
+      - uses: azure/k8s-set-context@v5
+        with:
+          method: service-account
+          k8s-url: ${{ secrets.PROBOT_RKE2_K8S_URL }}
+          k8s-secret: ${{ secrets.PROBOT_RKE2_K8S_GHA_SA_SECRET }}
+      - run: kubectl set image deployment/${DEPLOYMENT_NAME}-prime -n prod ${DEPLOYMENT_NAME}-prime="${REGISTRY}/${IMAGE_NAME}:${{ github.ref_name }}-${GITHUB_SHA::7}"
+
+  publish_staging:
+    if: github.ref == 'refs/heads/staging'
+    runs-on: ubuntu-latest
+    needs: [docker]
+    steps:
+      - uses: azure/setup-kubectl@v5
+      - uses: azure/k8s-set-context@v5
+        with:
+          method: service-account
+          k8s-url: ${{ secrets.PROBOT_RKE2_K8S_URL }}
+          k8s-secret: ${{ secrets.PROBOT_RKE2_K8S_GHA_SA_SECRET }}
+      - run: kubectl set image deployment/${DEPLOYMENT_NAME} -n staging ${DEPLOYMENT_NAME}="${REGISTRY}/${IMAGE_NAME}:${{ github.ref_name }}-${GITHUB_SHA::7}"

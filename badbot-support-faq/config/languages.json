@@ -1,0 +1,90 @@
+{
+    "en": {
+        "label": "English",
+        "emoji": "🇺🇸",
+        "text": "Go to the support channel for more help",
+        "supportText": "Hello (user),\n\nThanks for reaching out! A support team member will be in touch shortly to assist with your (Module) further assistance request",
+        "supportChannelId": "664941916722429986",
+        "tempRoleId": "1303759183262253150"
+    },
+    "ar": {
+        "label": "العربية",
+        "emoji": "🇸🇦",
+        "text": "توجه الى شات الدعم للمزيد من المساعدة",
+        "supportText": "مرحباً (user),\n\nشكرًا لتواصلك معنا! سيتواصل معك أحد أعضاء فريق الدعم قريبًا لمساعدتك في طلب المساعدة الإضافية في  (Module).",
+        "supportChannelId": "743365286132056094",
+        "tempRoleId": "1303759131139772457"
+    },
+    "tr": {
+        "label": "Türkçe",
+        "emoji": "🇹🇷",
+        "text": "Daha fazla yardım için destek kanalına gidin",
+        "supportText": "Merhaba (user),\n\nBizimle iletişime geçtiğiniz için teşekkür ederiz! Destek ekibinden bir üye kısa süre içinde (Module) konusundaki ek yardım talebinizle ilgili olarak sizinle iletişime geçecektir.",
+        "supportChannelId": "664951350228156436",
+        "tempRoleId": "1303759226967036015"
+    },
+    "es": {
+        "label": "Español",
+        "emoji": "🇪🇸",
+        "text": "Vaya al canal de soporte para obtener más ayuda",
+        "supportText": "Hola (user),\n\n¡Gracias por ponerte en contacto! Un miembro del equipo de soporte se comunicará contigo en breve para ayudarte con tu solicitud de asistencia adicional en (Module).",
+        "supportChannelId": "836685846928949288",
+        "tempRoleId": "1303759277198020729"
+    },
+    "fr": {
+        "label": "Français",
+        "emoji": "🇫🇷",
+        "text": "Accéder au canal d'assistance pour plus d'aide",
+        "supportText": "Bonjour (user),\n\nMerci de nous avoir contactés ! Un membre de l’équipe de support vous contactera sous peu pour vous aider avec votre demande d’assistance supplémentaire pour (Module).",
+        "supportChannelId": "711904748256624730",
+        "tempRoleId": "1303759387474788454"
+    },
+    "pl": {
+        "label": "Polski",
+        "emoji": "🇵🇱",
+        "text": "Przejdź do kanału wsparcia, aby uzyskać więcej pomocy",
+        "supportText": "Cześć (user),\n\nDziękujemy za kontakt! Członek zespołu wsparcia wkrótce się z Tobą skontaktuje, aby pomóc w związku z prośbą o dodatkową pomoc dotyczącą (Module).",
+        "supportChannelId": "711904748256624730",
+        "tempRoleId": "1303759387474788454"
+    },
+    "pt": {
+        "label": "Português",
+        "emoji": "🇵🇹",
+        "text": "Vá para o canal de suporte para obter mais ajuda",
+        "supportText": "Olá (user),\n\nObrigado por entrar em contato! Um membro da equipe de suporte entrará em contato em breve para ajudar com sua solicitação de assistência adicional em (Module).",
+        "supportChannelId": "711904748256624730",
+        "tempRoleId": "1303759387474788454"
+    },
+    "ru": {
+        "label": "Русский",
+        "emoji": "🇷🇺",
+        "text": "Перейдите в канал поддержки для получения дополнительной помощи",
+        "supportText": "Привет, (user),\n\nСпасибо за обращение! Сотрудник службы поддержки свяжется с вами в ближайшее время, чтобы помочь с вашим запросом на дополнительную помощь по (Module).",
+        "supportChannelId": "711904748256624730",
+        "tempRoleId": "1303759387474788454"
+    },
+    "de": {
+        "label": "Deutsch",
+        "emoji": "🇩🇪",
+        "text": "Gehen Sie zum Support-Kanal für weitere Hilfe",
+        "supportText": "Hallo (user),\n\nDanke, dass du dich an uns gewendet hast! Ein Mitglied des Support-Teams wird sich in Kürze bei dir melden, um dir bei deiner Anfrage für zusätzliche Unterstützung in (Module) zu helfen.",
+        "supportChannelId": "711904748256624730",
+        "tempRoleId": "1303759387474788454"
+    },
+    "jp": {
+        "label": "日本語",
+        "emoji": "🇯🇵",
+        "text": "さらにヘルプを得るためにサポートチャンネルに移動します",
+        "supportText": "こんにちは、(user)さん、,\n\nご連絡ありがとうございます！サポートチームのメンバーがすぐに連絡し、(Module)の追加サポートリクエストをお手伝いします。",
+        "supportChannelId": "711904748256624730",
+        "tempRoleId": "1303759387474788454"
+    },
+    "int": {
+        "label": "Other",
+        "emoji": "🌐",
+        "text": "Go to the support channel for more help",
+        "supportText": "Hello (user),\n\nThanks for reaching out! A support team member will be in touch shortly to assist with your (Module) further assistance request",
+        "supportChannelId": "711904748256624730",
+        "tempRoleId": "1303759387474788454"
+    }
+}

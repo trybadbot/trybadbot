@@ -1,0 +1,11 @@
+عميلنا العزيز،
+
+اشتراكك في البرميوم سينتهي بتاريخ {date}
+
+يرجى التجديد قبل هذا التاريخ لتجنب التأخير في معالجة التجديد الخاص بك.
+
+Dear Coustmer,
+
+Your Premium subscription will automatically renew at {date}
+
+Please renew before that date to avoid delays in processing your renewal.

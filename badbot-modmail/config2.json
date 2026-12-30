@@ -1,0 +1,83 @@
+{
+  "inboxServerIds": [
+  "1445391172750016534",
+  "1407736448265879633"
+],
+  "mainGuildId": "224308865427046402",
+  "logChannelId": "1445398947924545598",
+  "errorWebhookId": "1445532673815744543",
+  "errorWebhookToken": "****",
+  "status": "DM me to contact staff!",
+  "replyAnonDefault": true,
+  "snippetAnonDefault": true,
+  "newThreadCategoryId": "1445397651808976939",
+  "newThreadCategoryIds": [
+    "1445397651808976939",
+    "1445397628161622117",
+    "1445397603071168672",
+    "1445397578630828092",
+    "1445397538550190110"
+  ],
+  "developerThreadCategoryId": "1445398210511241399",
+  "adminThreadCategoryId": "429054322555355158",
+  "mentionRole": "",
+  "adminMentionRole": "1445393381772496958",
+  "inboxAdminRoleIDs": [
+    "1231385442172276869",
+    "1445395390081007687"
+  ],
+  "inboxServerRoleIDs": [
+    "1443379663022854296",
+    "1231693010039738441",
+    "1443383238671470765",
+    "1445394602613014649"
+  ],
+  "inboxCTRoleIDs": [],
+  "arMentionRoleId": "1445395116582899722",
+  "enMentionRoleId": "1445395117413371914",
+  "otherLanguageRoleId": "1479754024852000838",
+  "purgeCommandRoleId": "1480380290491879545",
+  "activityReportChannelId": "1479761450942730403",
+  "activityCommandRoleId": "1445393381772496958",
+  "moderationLogChannelId": "1479773590814457867",
+  "feedbackLogChannelId": "1479782253839126558",
+  "purgeLogChannelId": "1480365593243943115",
+  "ignoreAccidentalThreads": true,
+  "allowMove": true,
+  "typingProxy": true,
+  "allowedCategories": [
+    "1445397651808976939",
+    "1445397628161622117",
+    "1445397603071168672",
+    "1445397578630828092",
+    "1445397538550190110"
+  ],
+  "modmailCategories": {
+    "modmail": {
+      "id": "434883322284605442",
+      "role": []
+    },
+    "main": {
+      "id": "434883322284605442",
+      "role": []
+    },
+    "council": {
+      "id": "1231692394949382214",
+      "role": [
+        "1231385442172276869",
+        "1445395390081007687"
+      ]
+    },
+    "dev": {
+      "id": "1231693141145288836",
+      "role": [
+        "1231693010039738441",
+        "1445394602613014649"
+      ]
+    }
+    
+  },
+  "autoResponses": [],
+  "useDirectDiscordLinks": true,
+  "dataFactory": true
+}

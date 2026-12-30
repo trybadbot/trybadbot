@@ -1,0 +1,133 @@
+{
+  "inboxServerIds": [
+    "1445391172750016534",
+    "1407736448265879633"
+  ],
+  "mainGuildId": "1407736448265879633",
+  "logChannelId": "1407736449511460986",
+  "status": "DM me to contact staff!",
+  "replyAnonDefault": true,
+  "snippetAnonDefault": true,
+  "newThreadCategoryId": "1443379506084712618",
+  "newThreadCategoryIds": [
+    "1443379506084712618"
+  ],
+  "mentionRole": "@here",
+  "inboxServerRoleIDs": [
+    "1443379663022854296",
+    "1231693010039738441",
+    "1443383238671470765"
+  ],
+  "arMentionRoleId": "1233467066976043068",
+  "enMentionRoleId": "1233467241044115548",
+  "ignoreAccidentalThreads": true,
+  "allowMove": true,
+  "typingProxy": true,
+  "port": 8890,
+  "url": null,
+  "useDirectDiscordLinks": true,
+  "modmailCategories": {},
+  "autoResponses": [],
+  "openingMessage": "Hello there! If you need help from the BadBot team, you're in the right place. Just pick a category below that matches your question.",
+  "responseMessage": "We've got your message and our team will get back to you soon.",
+  "badbotSupportMessage": "If you need help with BadBot, please visit our support server: https://discord.gg/probot",
+  "blockedUsers": [],
+  "blockedGuilds": [],
+  "snippets": {},
+  "commandPermissions": {},
+  "commandPermissionsGlobal": {},
+  "commandCooldowns": {},
+  "commandCooldownsGlobal": {},
+  "logFilters": {},
+  "attachmentFilters": {},
+  "wordFilters": {},
+  "antispam": {
+    "enabled": false,
+    "maxMessages": 5,
+    "timeframe": 10000,
+    "action": "mute",
+    "muteTime": 300000
+  },
+  "greeting": {
+    "enabled": false,
+    "message": "Welcome to our server!",
+    "channel": null
+  },
+  "farewell": {
+    "enabled": false,
+    "message": "Goodbye!",
+    "channel": null
+  },
+  "autorole": {
+    "enabled": false,
+    "roles": []
+  },
+  "music": {
+    "enabled": false,
+    "maxQueueSize": 100,
+    "maxSongLength": 3600000
+  },
+  "leveling": {
+    "enabled": false,
+    "xpRate": 1,
+    "levelUpMessage": "Congratulations {user}, you leveled up to level {level}!",
+    "levelUpChannel": null
+  },
+  "tickets": {
+    "enabled": false,
+    "category": null,
+    "supportRoles": [],
+    "maxTickets": 50
+  },
+  "giveaways": {
+    "enabled": false,
+    "emoji": "🎉",
+    "maxGiveaways": 10
+  },
+  "applications": {
+    "enabled": false,
+    "channel": null,
+    "questions": []
+  },
+  "suggestions": {
+    "enabled": false,
+    "channel": null,
+    "acceptEmoji": "✅",
+    "denyEmoji": "❌"
+  },
+  "reports": {
+    "enabled": false,
+    "channel": null
+  },
+  "verification": {
+    "enabled": false,
+    "role": null,
+    "channel": null
+  },
+  "automod": {
+    "enabled": false,
+    "deleteInvites": false,
+    "deleteLinks": false,
+    "deleteWords": [],
+    "capsProtection": false,
+    "spamProtection": false,
+    "mentionProtection": false
+  },
+  "customCommands": {},
+  "aliases": {},
+  "disabledCommands": [],
+  "disabledCategories": [],
+  "premium": false,
+  "partner": false,
+  "locale": "en",
+  "timezone": "UTC",
+  "dateFormat": "MM/DD/YYYY",
+  "timeFormat": "12h",
+  "currency": "USD",
+  "embedColors": {
+    "success": "#00FF00",
+    "error": "#FF0000",
+    "warning": "#FFFF00",
+    "info": "#0099FF"
+  }
+}

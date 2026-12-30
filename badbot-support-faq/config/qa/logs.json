@@ -1,0 +1,124 @@
+[
+    {
+        "type": "field",
+        "question": "How do I enable and configure logging for my server actions?",
+        "values": [
+            {
+                "label": "Step 1: Log in to the Dashboard",
+                "values": "Open your web browser and navigate to the BadBot management dashboard. Enter your login credentials to access your account."
+            },
+            {
+                "label": "Step 2: Select Your Server",
+                "values": "In the left-hand menu, choose the server where you want to enable the logging feature."
+            },
+            {
+                "label": "Step 3: Enable the Logging Module",
+                "values": "Locate the Logs module in the dashboard and ensure that it is enabled. This may involve toggling a switch or checking a box."
+            },
+            {
+                "label": "Step 4: Access Log Settings",
+                "values": "Once the module is enabled, navigate to the settings section where you can configure logging options."
+            },
+            {
+                "label": "Step 5: Select Log Types",
+                "values": "Choose the specific actions you want to log from the list provided. Options include member bans, timeouts, message edits, and more."
+            },
+            {
+                "label": "Step 6: Configure Log Channel",
+                "values": "Select the channel where you want the logs to be sent. This will be the dedicated space for recording all logged actions."
+            },
+            {
+                "label": "Step 7: Choose Embed Color",
+                "values": "Set an embed color for your logs to visually differentiate them in the log channel."
+            },
+            {
+                "label": "Step 8: Save Your Configuration",
+                "values": "After configuring your log settings, make sure to save your changes to activate the logging feature."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "What types of actions can BadBot log on my server?",
+        "values": [
+            {
+                "label": "Step 1: Review Available Log Actions",
+                "values": [
+                    "Member Banned",
+                    "Timeout",
+                    "Channel Created",
+                    "Role Created",
+                    "Channel Deleted",
+                    "Message Deleted",
+                    "Role Deleted",
+                    "Message Edited",
+                    "Member Kicked",
+                    "Member Moved to Another Voice Channel",
+                    "Member Disconnected from Voice Channel",
+                    "Member Joined",
+                    "Member Left",
+                    "Nickname Changed",
+                    "Moderation Command Used",
+                    "Role Given",
+                    "Role Removed",
+                    "Server Invites",
+                    "Member Unbanned",
+                    "Channel Updated",
+                    "Channel Permissions Updated",
+                    "Role Updated",
+                    "Update Server",
+                    "Member Joined Voice Channel",
+                    "Member Left Voice Channel",
+                    "Voice State",
+                    "Member Switched Between Voice Channels"
+                ]
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "Are there any premium subscription requirements for logging certain actions?",
+        "values": [
+            {
+                "label": "Step 1: Understand Premium Subscription Requirements",
+                "values": "Some logs may require a premium subscription for performance reasons. If you plan to log many actions, consider upgrading your subscription."
+            },
+            {
+                "label": "Step 2: Check Your Current Subscription Tier",
+                "values": "Review your current subscription tier in the BadBot dashboard to ensure it meets the requirements for your desired log actions."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "What should I do if the bot isn't recording actions in the logs?",
+        "values": [
+            {
+                "label": "Step 1: Check Permissions",
+                "values": "Occasionally, the bot may not record actions due to a permissions issue. Ensure that BadBot has the necessary permissions to log actions."
+            },
+            {
+                "label": "Step 2: Re-invite the Bot",
+                "values": "If you encounter logging issues, kick BadBot from the server and re-invite it to ensure it has the correct permissions."
+            },
+            {
+                "label": "Step 3: Manage Webhooks Permission",
+                "values": "Confirm that the bot has the 'Manage Webhooks' permission enabled, as this is essential for logging actions correctly."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "How can I customize the appearance of the logs in the channel?",
+        "values": [
+            {
+                "label": "Step 1: Configure Embed Color",
+                "values": "When setting up logging, you can choose an embed color to customize how the logs appear in your selected log channel."
+            },
+            {
+                "label": "Step 2: Review Log Channel Settings",
+                "values": "Ensure that the log channel is properly set up to allow for embeds, as this will affect the appearance of the logged messages."
+            }
+        ]
+    }
+]

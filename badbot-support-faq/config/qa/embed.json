@@ -1,0 +1,92 @@
+[
+    {
+        "type": "field",
+        "question": "How do I enable and configure Embed Messages for my server?",
+        "values": [
+            {
+                "label": "Step 1: Log in to the Dashboard",
+                "values": "Open your web browser and navigate to the BadBot management dashboard. Enter your login credentials to access your account."
+            },
+            {
+                "label": "Step 2: Select Your Server",
+                "values": "In the left-hand menu, choose the server where you want to enable the Embed Messages feature."
+            },
+            {
+                "label": "Step 3: Enable Embed Messages",
+                "values": "Locate the Embed Messages module in the dashboard and ensure that it is enabled. This may involve toggling a switch or checking a box."
+            },
+            {
+                "label": "Step 4: Click “Create” to Begin",
+                "values": "Click the “Create” button to initiate the process of setting up a new embed message. This will redirect you to a new page for further customization."
+            },
+            {
+                "label": "Step 5: Preview the Embed",
+                "values": "On the new page, you will see a preview of the embed message. Use this space to see how your embed will look as you configure it."
+            },
+            {
+                "label": "Step 6: Familiarize Yourself with the Control Buttons",
+                "values": "Take note of the following buttons available on the page: - Send to a Channel: Use this to send the embed once you're satisfied with it. - Edit a Sent Message: Allows you to modify an embed that has already been sent. - Save Changes: Click this to save your current embed configuration. - Cancel Changes: Use this if you want to undo your modifications."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "What options can I customize within my embed message?",
+        "values": [
+            {
+                "label": "Step 1: Add Fields to Your Embed",
+                "values": "Click on the “Add Fields” button to access customization options for your embed message. The available options include: - Title: The main heading of your embed. - Description: A detailed description that provides context. - URL: A link associated with the embed title or content. - Image: A larger image that can be displayed within the embed. - Thumbnail: A smaller image that can be used for visual appeal. - Author: Display the author's name, which can enhance credibility. - Color: Choose a color for the left border of the embed, adding a visual touch. - Footer: Add a footer for additional information or branding. - Field: Create additional fields for more structured content."
+            },
+            {
+                "label": "Step 2: Enter Your Message Text",
+                "values": "For each option you select, you will be presented with text boxes to input your desired text. Fill these out as needed to complete your embed configuration."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "How do I send my configured embed message to a channel?",
+        "values": [
+            {
+                "label": "Step 1: Finalize Your Embed Configuration",
+                "values": "Ensure that all necessary fields are filled out, and you are satisfied with the appearance of your embed message."
+            },
+            {
+                "label": "Step 2: Use the “Send to a Channel” Button",
+                "values": "Click on the “Send to a Channel” button to select the desired channel where you want the embed to be posted."
+            },
+            {
+                "label": "Step 3: Confirm Sending",
+                "values": "After selecting the channel, confirm the action to send your embed message. Check the channel to ensure the message appears as expected."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "Can I edit or cancel my embed message after creating it?",
+        "values": [
+            {
+                "label": "Step 1: Edit a Sent Message",
+                "values": "If you need to make changes to an embed that has already been sent, navigate to the message and use the “Edit Message” button. This allows you to modify the content of the embed."
+            },
+            {
+                "label": "Step 2: Cancel Changes",
+                "values": "If you decide against the modifications you've made before sending, use the “Cancel Changes” button to discard any edits. This will revert the embed to its last saved state."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "What are the limits for embedding messages in Discord?",
+        "values": [
+            {
+                "label": "Step 1: Understand Discord's Embed Limits",
+                "values": "Be aware of the following character limits and restrictions to ensure successful embedding: - Embed title: Limited to 256 characters. - Embed description: Limited to 4096 characters. - Maximum fields in an embed: 25 fields. - Field name/title: Limited to 256 characters; field value: limited to 1024 characters. - Embed footer: Limited to 2048 characters. - Author name: Limited to 256 characters. - Total characters allowed in an embed: 6000 characters."
+            },
+            {
+                "label": "Step 2: Verify Your Embed Before Sending",
+                "values": "Before sending your embed message, double-check that none of the configured fields exceed the specified limits to avoid any sending issues."
+            }
+        ]
+    }
+]

@@ -1,0 +1,248 @@
+[
+    {
+        "type": "field",
+        "question": "General Commands",
+        "values": [
+            {
+                "label": "/credits",
+                "values": "Show yours or somebody else's credit. Usage: /credits [user] (amount)"
+            },
+            {
+                "label": "/rep",
+                "values": "Award someone a reputation point. Can only be used once every 24 hours. Usage: /rep [user]"
+            },
+            {
+                "label": "/moveme",
+                "values": "Moves you to another voice channel. Usage: /moveme [channel or user]"
+            },
+            {
+                "label": "/color",
+                "values": "Change your color on the server. Usage: /color [color's number]"
+            },
+            {
+                "label": "/colors",
+                "values": "Lists you all the available colors. Usage: /colors"
+            },
+            {
+                "label": "/short",
+                "values": "Shortens a URL. Usage: /short [URL]"
+            },
+            {
+                "label": "/roll",
+                "values": "Rolling dice. Usage: /roll (number)"
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "Leveling Commands",
+        "values": [
+            {
+                "label": "/profile",
+                "values": "View your or someone else's customizable personal global profile card. Usage: /profile (user)"
+            },
+            {
+                "label": "/rank",
+                "values": "View your rank card or someone else's in the server. Usage: /rank (user)"
+            },
+            {
+                "label": "/top",
+                "values": "Display the top members by text or voice. Usage: /top (day/week/month)"
+            },
+            {
+                "label": "/title",
+                "values": "Changes your profile title. Usage: /title [new title]"
+            },
+            {
+                "label": "/setxp",
+                "values": "Sets the user's xp. Usage: /setxp [user][type] [new_xp]"
+            },
+            {
+                "label": "/setlevel",
+                "values": "Sets the user's level. Usage: /setlevel [user][type] [new_level]"
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "Info Commands",
+        "values": [
+            {
+                "label": "/user",
+                "values": "Shows information, such as ID and join date, about yourself or a user. Usage: /user (user)"
+            },
+            {
+                "label": "/avatar",
+                "values": "Get a user's avatar. Usage: /avatar (user)"
+            },
+            {
+                "label": "/server",
+                "values": "Shows information about the server. Usage: /server"
+            },
+            {
+                "label": "/roles",
+                "values": "Get a list of server roles and member counts. Usage: /roles"
+            }
+        ]
+    },
+    {
+        "type": "text",
+        "question": "Moderation Commands",
+        "values": [
+            {
+                "text": "**/setnick**",
+                "values": "Changes the nickname of a member. Usage: /setnick [user] (nickname)"
+            },
+            {
+                "text": "**/ban**",
+                "values": "Bans a member. Usage: /ban [user] (time) (reason)"
+            },
+            {
+                "text": "**/unban**",
+                "values": "Unbans a member. Usage: /unban [user or user ID]"
+            },
+            {
+                "text": "**/kick**",
+                "values": "Kicks a member. Usage: /kick [user] (reason)"
+            },
+            {
+                "text": "**/vkick**",
+                "values": "Kicks a member from a voice channel. Usage: /vkick [user]"
+            },
+            {
+                "text": "**/mute text**",
+                "values": "Mute a member so they can't type in text channels. Usage: /mute text [user] (time) (reason)"
+            },
+            {
+                "text": "**/unmute text**",
+                "values": "Unmutes a member. Usage: /unmute [user]"
+            },
+            {
+                "text": "**/mute voice**",
+                "values": "Mute a member so they can't speak in voice channels. Usage: /mute voice [user] (time) (reason)"
+            },
+            {
+                "text": "**/unmute voice**",
+                "values": "Unmutes a member from voice channels. Usage: /unmute voice [user]"
+            },
+            {
+                "text": "**/timeout**",
+                "values": "Timeouts a member. Usage: /timeout [user] (time) (reason)"
+            },
+            {
+                "text": "**/untimeout**",
+                "values": "Removes a timeout from a member. Usage: /untimeout [user]"
+            },
+            {
+                "text": "**/clear**",
+                "values": "Cleans up channel messages. Usage: /clear (user/bots) (number of messages)"
+            },
+            {
+                "text": "**/move**",
+                "values": "Moves a member to another voice channel. Usage: /move [user] (user or channel)"
+            },
+            {
+                "text": "**/role give**",
+                "values": "Add/remove role(s) for a member. Usage: /role give [user][role] (bulk)"
+            },
+            {
+                "text": "**/role remove**",
+                "values": "Remove role(s) from a member. Usage: /role remove [user][role] (bulk)"
+            },
+            {
+                "text": "**/role multiple**",
+                "values": "Add/remove role(s) from members. Usage: /role multiple [give_or_remove][role] [pick_type] (required role)"
+            },
+            {
+                "text": "**/points set**",
+                "values": "Set the points of a user. Usage: /points set [user][points]"
+            },
+            {
+                "text": "**/points list**",
+                "values": "See all points. Usage: /points list (role) (page)"
+            },
+            {
+                "text": "**/points decrease**",
+                "values": "Decrease the points of a user. Usage: /points decrease [user][points]"
+            },
+            {
+                "text": "**/points increase**",
+                "values": "Increase the points of a user. Usage: /points increase [user][points]"
+            },
+            {
+                "text": "**/points reset**",
+                "values": "Reset the points. Usage: /points reset (user)"
+            },
+            {
+                "text": "**/warn**",
+                "values": "Warns a member. Usage: /warn [user][reason]"
+            },
+            {
+                "text": "**/warn_remove**",
+                "values": "Remove warnings for the server or user. Usage: /warn_remove [user/all/warnID]"
+            },
+            {
+                "text": "**/warnings**",
+                "values": "Get the list of warnings for the server or a user. Usage: /warnings (user)"
+            },
+            {
+                "text": "**/lock**",
+                "values": "Disables @everyone from sending messages in specific channel. Usage: /lock (channel) (reason)"
+            },
+            {
+                "text": "**/unlock**",
+                "values": "Allows @everyone to send messages in specific channel. Usage: /unlock (channel)"
+            },
+            {
+                "text": "**/setcolor**",
+                "values": "Changes role's color by hex codes. Usage: /setcolor [role name][color code]"
+            },
+            {
+                "text": "**/slowmode**",
+                "values": "Enable or disable slowmode on a channel. Usage: /slowmode (time)"
+            },
+            {
+                "text": "**/reset**",
+                "values": "Reset text/voice/invites xp points for all or specific members. Usage: /reset [text / voice / invites / limits) [all / user]"
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "VIP Commands (Premium Subscribers Only)",
+        "values": [
+            {
+                "label": "/vip info",
+                "values": "Shows information about your premium bot. Usage: /vip"
+            },
+            {
+                "label": "/vip move",
+                "values": "Move your premium bot to a new server Tier 2. Usage: /vip move [number]"
+            },
+            {
+                "label": "/vip restart",
+                "values": "Restart your premium bot Tier 2. Usage: /vip restart"
+            },
+            {
+                "label": "/vip whitelist",
+                "values": "Whitelist a user to allow access to the BadBot dashboard. Usage: /vip whitelist [user]"
+            },
+            {
+                "label": "/vip avatar",
+                "values": "Change your bot's avatar Tier 2. Usage: /vip avatar"
+            },
+            {
+                "label": "/vip username",
+                "values": "Change your bot's username Tier 2. Usage: /vip username [name]"
+            },
+            {
+                "label": "/vip status",
+                "values": "Change your bot's status Tier 2. Usage: /vip status [status]"
+            },
+            {
+                "label": "/vip transfer",
+                "values": "Transfer your bot ownership to another user Tier 2. Usage: /vip transfer [user]"
+            }
+        ]
+    }
+]

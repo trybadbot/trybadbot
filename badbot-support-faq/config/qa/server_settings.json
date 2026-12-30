@@ -1,0 +1,108 @@
+[
+    {
+        "type": "field",
+        "question": "How can I change the language for my server?",
+        "values": [
+            {
+                "label": "Step 1: Go to Server Settings",
+                "values": "In the BadBot dashboard, navigate to the Server Settings page."
+            },
+            {
+                "label": "Step 2: Open the Language Dropdown",
+                "values": "Find the 'Language' option and click on the dropdown menu to see available language options."
+            },
+            {
+                "label": "Step 3: Select Your Preferred Language",
+                "values": "Choose your desired language from the list. This will set the language for bot commands and responses."
+            },
+            {
+                "label": "Step 4: Confirm Changes",
+                "values": "After selecting a language, the settings should automatically update. If not, save any changes to ensure the language setting is applied."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "How do I reset my server settings?",
+        "values": [
+            {
+                "label": "Step 1: Access the Server Settings",
+                "values": "Log in to your BadBot dashboard and go to the Server Settings page."
+            },
+            {
+                "label": "Step 2: Click on Reset Settings",
+                "values": "In the top right corner of the Server Settings page, find and click the 'Reset Settings' button."
+            },
+            {
+                "label": "Step 3: Confirm the Reset Action",
+                "values": "A confirmation prompt may appear. Confirm that you want to reset settings. This will revert all command aliases and customized settings to default."
+            },
+            {
+                "label": "Step 4: Reconfigure Custom Settings",
+                "values": "After resetting, you may need to reconfigure specific custom settings, such as aliases or preferences, to meet your server's needs."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "What happens when I reset my server settings?",
+        "values": [
+            {
+                "label": "Default Configuration Restored",
+                "values": "When you reset the settings, all customized commands, aliases, and configuration adjustments will return to the original BadBot defaults."
+            },
+            {
+                "label": "Loss of Custom Aliases",
+                "values": "Any unique aliases or command customizations you've created will be removed and replaced with default commands."
+            },
+            {
+                "label": "Language Setting is Retained",
+                "values": "The language setting might be retained depending on the configuration, but it is recommended to check it post-reset to confirm."
+            },
+            {
+                "label": "Consider Backing Up Settings",
+                "values": "If possible, record your preferred customizations before resetting. This way, you can easily reapply them afterward if needed."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "How do I troubleshoot issues with command aliases?",
+        "values": [
+            {
+                "label": "Step 1: Check for Conflicting Aliases",
+                "values": "Ensure that the aliases you set up don't conflict with other commands or reserved words."
+            },
+            {
+                "label": "Step 2: Reset Individual Aliases",
+                "values": "If specific commands aren't working, try resetting individual aliases rather than the entire server settings."
+            },
+            {
+                "label": "Step 3: Use the Reset Settings Option",
+                "values": "If troubleshooting individual aliases doesn't work, use the 'Reset Settings' button to return all commands to default. Be aware this will reset all aliases."
+            },
+            {
+                "label": "Step 4: Contact Support",
+                "values": "If issues persist, consider contacting BadBot support or consulting their help documentation for advanced troubleshooting."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "Can I revert only certain settings instead of everything?",
+        "values": [
+            {
+                "label": "Individual Command Reset",
+                "values": "Currently, BadBot doesn’t provide an option to reset only certain configurations in bulk, but you can manually adjust individual command settings or aliases."
+            },
+            {
+                "label": "Use Reset Settings Sparingly",
+                "values": "The 'Reset Settings' button resets everything to default. To avoid losing all customizations, consider adjusting only specific commands as needed."
+            },
+            {
+                "label": "Save and Record Preferences",
+                "values": "To help restore settings in case of future resets, consider saving or documenting your current customizations."
+            }
+        ]
+    }
+]

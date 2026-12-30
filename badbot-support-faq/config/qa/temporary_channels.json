@@ -1,0 +1,130 @@
+[
+    {
+        "type": "field",
+        "question": "How do I enable and configure Temporary Channels for my server?",
+        "values": [
+            {
+                "label": "Step 1: Log in to the Dashboard",
+                "values": "Open your web browser and navigate to the BadBot management dashboard. Enter your login credentials to access your account."
+            },
+            {
+                "label": "Step 2: Select Your Server",
+                "values": "In the left-hand menu, choose the server where you want to enable the Temporary Channels feature."
+            },
+            {
+                "label": "Step 3: Enable the Temporary Channels Module",
+                "values": "Locate the Temporary Channels module in the dashboard and ensure that it is enabled. This may involve toggling a switch or checking a box."
+            },
+            {
+                "label": "Step 4: Create a Category for Temporary Channels",
+                "values": "Set up a designated category where all temporary channels will be organized. This helps keep your server tidy."
+            },
+            {
+                "label": "Step 5: Create a Voice Channel",
+                "values": "To allow members to create temporary channels, first create a designated voice channel. Members must join this voice channel to create their own temporary channels."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "What options can I customize for Temporary Channels?",
+        "values": [
+            {
+                "label": "Step 1: Access the Temporary Channel Configuration",
+                "values": "In the dashboard, navigate to the Temporary Channels settings."
+            },
+            {
+                "label": "Step 2: Set Channel Deletion Time",
+                "values": "Specify the duration that a temporary channel can remain empty before it is automatically deleted. Customize this time to fit your server’s needs."
+            },
+            {
+                "label": "Step 3: Define Maximum Channels Per User",
+                "values": "Determine the maximum number of temporary channels that a user can create simultaneously. This helps prevent channel spamming."
+            },
+            {
+                "label": "Step 4: Establish Maximum Users Per Channel",
+                "values": "Set the maximum number of users allowed in each temporary channel at any given time. Adjust this based on your server’s capacity."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "How does the channel deletion time work?",
+        "values": [
+            {
+                "label": "Step 1: Understand Channel Deletion Settings",
+                "values": "The channel deletion time defines how long a temporary channel can remain empty before it is automatically removed from the server."
+            },
+            {
+                "label": "Step 2: Set Custom Deletion Time",
+                "values": "In the configuration settings, enter your desired deletion time. This can be adjusted to ensure that unused channels do not clutter your server."
+            },
+            {
+                "label": "Step 3: Monitor Temporary Channels",
+                "values": "Regularly check your temporary channels to see if the deletion settings are functioning as intended. This helps maintain a clean server environment."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "Can users with specific permissions bypass the user limit in temporary channels?",
+        "values": [
+            {
+                "label": "Step 1: Identify Permissions",
+                "values": "Users who have the Move Members permission will not be affected by the maximum users per channel setting. This allows them to manage users more flexibly."
+            },
+            {
+                "label": "Step 2: Review Role Permissions",
+                "values": "Check the permissions assigned to roles in your server to ensure that users with this permission are authorized to manage temporary channels effectively."
+            },
+            {
+                "label": "Step 3: Adjust Permissions as Needed",
+                "values": "If you want to limit the ability of certain users to bypass user limits, consider adjusting their permissions accordingly."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "What should I do if I want to change the configurations after setting up Temporary Channels?",
+        "values": [
+            {
+                "label": "Step 1: Access the Dashboard",
+                "values": "Return to the BadBot management dashboard and log in if necessary."
+            },
+            {
+                "label": "Step 2: Select Your Server",
+                "values": "Choose the server for which you want to modify the Temporary Channel settings."
+            },
+            {
+                "label": "Step 3: Navigate to Temporary Channels Configuration",
+                "values": "Find the Temporary Channels module and access the configuration options."
+            },
+            {
+                "label": "Step 4: Modify Settings",
+                "values": "Adjust the channel deletion time, maximum channels per user, or maximum users per channel as needed."
+            },
+            {
+                "label": "Step 5: Save Your Changes",
+                "values": "Ensure that you save any changes made to the settings to implement them effectively on your server."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "How can users create their own temporary channels?",
+        "values": [
+            {
+                "label": "Step 1: Join the Designated Voice Channel",
+                "values": "Members must first join the voice channel you created for this purpose."
+            },
+            {
+                "label": "Step 2: Create Temporary Channels",
+                "values": "Once in the voice channel, members can follow the instructions provided by BadBot to create their own temporary channels with the desired settings."
+            },
+            {
+                "label": "Step 3: Manage Your Channels",
+                "values": "Members can customize their temporary channels according to the limits and settings you’ve configured in the dashboard."
+            }
+        ]
+    }
+]

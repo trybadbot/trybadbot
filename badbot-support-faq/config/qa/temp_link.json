@@ -1,0 +1,118 @@
+[
+    {
+        "type": "field",
+        "question": "How do I enable and configure the Temporary Link Command for my server?",
+        "values": [
+            {
+                "label": "Step 1: Log in to the Dashboard",
+                "values": "Open your web browser and navigate to the BadBot management dashboard. Enter your login credentials to access your account."
+            },
+            {
+                "label": "Step 2: Select Your Server",
+                "values": "In the left-hand menu, choose the server where you want to enable the Temporary Link Command feature."
+            },
+            {
+                "label": "Step 3: Enable the Temporary Link Module",
+                "values": "Locate the Temporary Link module in the dashboard and ensure that it is enabled. This may involve toggling a switch or checking a box."
+            },
+            {
+                "label": "Step 4: Define the Command Name",
+                "values": "Enter the desired command name that users will type to request a personalized link. This can include any text, prefix, symbol, or character."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "What messages can be configured for the Temporary Link Command?",
+        "values": [
+            {
+                "label": "Step 1: Set Up the Link Request Message",
+                "values": "Specify the message that will be sent to users when they successfully request a link. Customize the text to match your server's tone."
+            },
+            {
+                "label": "Step 2: Configure the Link Failure Message",
+                "values": "Create a message that will be displayed if the bot cannot send the link due to the user's DMs being closed. Adjust this text to provide clear guidance to users."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "How can roles and channels be managed for the Temporary Link Command?",
+        "values": [
+            {
+                "label": "Step 1: Set Up Disabled Roles",
+                "values": "Identify any roles that should not be able to use the link command. This prevents certain users from accessing this feature."
+            },
+            {
+                "label": "Step 2: Configure Enabled Roles",
+                "values": "Specify which roles are allowed to use the link command, ensuring that the right users have access."
+            },
+            {
+                "label": "Step 3: Manage Channel Permissions",
+                "values": "Choose the channels where the bot will respond to the link command by setting up disabled and enabled channels."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "What options are available for configuring link information?",
+        "values": [
+            {
+                "label": "Step 1: Customize Link Message",
+                "values": "Create the text that will be sent to users in their DMs when they use the command. This message should include the invite link and any relevant information regarding its uses and expiration time."
+            },
+            {
+                "label": "Step 2: Set Link Usage Limits",
+                "values": "Specify how many times the link can be used by adjusting the scroll bar to limit the number of users who can join with that link."
+            },
+            {
+                "label": "Step 3: Define Link Expiration Time",
+                "values": "Set the age of the link in minutes, indicating how long the link will remain valid before expiring."
+            },
+            {
+                "label": "Step 4: Select Invitation Default Channel",
+                "values": "Choose which channel new users will be redirected to upon joining using the invite link."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "How can I manage waiting times and message deletions for the Temporary Link Command?",
+        "values": [
+            {
+                "label": "Step 1: Configure Wait Time",
+                "values": "Specify the wait time in hours for users to request a new link. Set how many links can be requested before this wait time takes effect."
+            },
+            {
+                "label": "Step 2: Customize Waiting Time Message",
+                "values": "Create a message that informs users when they need to wait before requesting a new link. Tailor this message to maintain clarity."
+            },
+            {
+                "label": "Step 3: Disable Wait Time Option",
+                "values": "Allow users with Invite Members permissions to bypass the wait time for requesting links."
+            },
+            {
+                "label": "Step 4: Manage Message Deletion",
+                "values": "Choose whether to delete the user's command and the bot's reply after five seconds or keep the messages persistent. Adjust this setting based on your server's needs."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "What are the limits for configuring Temporary Link options?",
+        "values": [
+            {
+                "label": "Link Age in Minutes",
+                "values": "Up to 1440 minutes (24 hours)."
+            },
+            {
+                "label": "Wait Time in Hours",
+                "values": "Up to 9999999999999 hours (theoretically unlimited)."
+            },
+            {
+                "label": "How Many Links Can Be Requested Before Wait Time",
+                "values": "Up to 9999999999999 links (theoretically unlimited)."
+            }
+        ]
+    }
+]

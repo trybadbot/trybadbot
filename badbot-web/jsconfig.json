@@ -1,0 +1,12 @@
+{
+    "compilerOptions": {
+        "jsx": "react",
+        "baseUrl": "./",
+        "paths": {
+            "@component/*": ["components/*"],
+            "@style/*": ["styles/*"],
+            "@script/*": ["scripts/*"],
+            "@hook/*": ["scripts/hooks/*"]
+        }
+    }
+}

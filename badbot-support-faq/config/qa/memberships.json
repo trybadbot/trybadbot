@@ -1,0 +1,120 @@
+[
+    {
+        "type": "field",
+        "question": "What are the available membership tiers?",
+        "values": [
+            {
+                "label": "Silver Membership Tier",
+                "values": "Entry-level option with basic benefits."
+            },
+            {
+                "label": "Gold Membership Tier",
+                "values": "Mid-level option offering additional benefits and functionalities."
+            },
+            {
+                "label": "Diamond Membership Tier",
+                "values": "Top-level option designed for power users with maximum benefits."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "What benefits does the Silver Membership Tier offer?",
+        "values": [
+            {
+                "label": "Silver Benefits",
+                "values": "The Silver Membership Tier includes: \n - Daily credit allocation of up to **10,000 credits** (x3 daily). \n - Ability to give **5 reputation points (reps)** per day to friends. \n - Option to customize the background of your Profile/ID."
+            },
+            {
+                "label": "Note",
+                "values": "This tier is ideal for users with modest needs seeking cost-effective access to some membership benefits."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "What additional benefits does the Gold Membership Tier provide?",
+        "values": [
+            {
+                "label": "Gold Benefits",
+                "values": "The Gold Membership Tier includes all Silver benefits plus: \n - Daily credit allocation of up to **25,000 credits** (x5 daily). \n - Ability to give **10 reputation points (reps)** per day. \n - Customizable Background (Profile/ID). \n - **One account transfer** per month."
+            },
+            {
+                "label": "Note",
+                "values": "This tier is suited for users with more substantial needs requiring a higher level of functionality than Silver."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "What exclusive features does the Diamond Membership Tier offer?",
+        "values": [
+            {
+                "label": "Diamond Benefits",
+                "values": "The Diamond Membership Tier includes all Gold benefits plus: \n - Daily credit allocation of up to **50,000 credits** (x10 daily). \n - Ability to give **30 reputation points (reps)** per day. \n - Customizable Background (Profile/ID). \n - **One account transfer** per month."
+            },
+            {
+                "label": "Note",
+                "values": "This tier is ideal for power users needing extensive functionality and exclusive benefits."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "How does the Daily feature work on Discord?",
+        "values": [
+            {
+                "label": "Daily Credits",
+                "values": "The Daily feature allows users to receive a daily credit amount based on their membership tier: \n - **Silver:** Up to 10,000 credits daily. \n - **Gold:** Up to 25,000 credits daily. \n - **Diamond:** Up to 50,000 credits daily. \n Users can claim their daily credits in the designated channel on Discord."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "How do Daily Reps work?",
+        "values": [
+            {
+                "label": "Daily Reps Feature",
+                "values": "The Daily Reps feature allows users to give reputation points to their friends using the **/rep** command. Reputation points are displayed on the recipient’s profile, enhancing community interaction and recognition."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "How can I change my profile background?",
+        "values": [
+            {
+                "label": "Change Background",
+                "values": "Users can upload a unique background image for their profile and ID through the Change Background feature."
+            },
+            {
+                "label": "Important Notes",
+                "values": "Supported file types include **png, jpeg, and SVG**. \n - Image size should not exceed **3MB**. \n - Inappropriate backgrounds or content, including +18 and NSFW material, are strictly prohibited and may result in subscription removal."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "What is the Transfer Per Month feature?",
+        "values": [
+            {
+                "label": "Transfer Feature",
+                "values": "The Transfer Per Month feature allows users to transfer their old account data (level and credits) once per month. To initiate a transfer, users must provide: \n - Their old account ID. \n - The email address associated with the old account. \n Users will receive a **6-digit authentication code** via email to complete the transfer."
+            },
+            {
+                "label": "Note",
+                "values": "The authentication code is valid for **15 minutes** only. If not received in time, check your email and spam folder or request a new code."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "What happens if I exceed the monthly transfer limit?",
+        "values": [
+            {
+                "label": "Monthly Transfer Limit",
+                "values": "Users can only transfer account data once per month. Exceeding this limit will require waiting until the next month for another transfer opportunity. This restriction is in place to ensure fair usage of the feature."
+            }
+        ]
+    }
+]

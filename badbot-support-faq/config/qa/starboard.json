@@ -1,0 +1,62 @@
+[
+    {
+        "type": "field",
+        "question": "How do I enable the Starboard feature on my server?",
+        "values": [
+            {
+                "label": "Step 1: Log in to the Dashboard",
+                "values": "Open your web browser and go to the BadBot management dashboard. Enter your login credentials to access your account."
+            },
+            {
+                "label": "Step 2: Select Your Server",
+                "values": "From the left-hand menu, choose the server where you want to enable the Starboard feature."
+            },
+            {
+                "label": "Step 3: Enable the Starboard Module",
+                "values": "Find the Starboard settings in the dashboard and ensure that the feature is enabled. This will activate the Starboard functionality for your server."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "Can I customize the star limit for messages to be featured on the Starboard?",
+        "values": [
+            {
+                "label": "Step 1: Access Starboard Settings",
+                "values": "Navigate to the Starboard configuration section within the BadBot dashboard."
+            },
+            {
+                "label": "Step 2: Set the Star Limit",
+                "values": "Locate the option for the star limit and specify how many ⭐️ reactions a message needs to receive in order to be featured on the Starboard. Adjust this setting according to your server's preferences."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "How do I choose which channels the Starboard feature operates in?",
+        "values": [
+            {
+                "label": "Step 1: Go to the Enabled Channels Section",
+                "values": "In the Starboard settings, find the option for enabled channels."
+            },
+            {
+                "label": "Step 2: Select Channels",
+                "values": "Choose the channels where you want the Starboard feature to work. You can restrict it to specific channels or allow it to function across the entire server."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "Is it possible to use a custom emoji for the Starboard feature?",
+        "values": [
+            {
+                "label": "Step 1: Check for Premium Access",
+                "values": "Note that the ability to use a custom emoji for the Starboard feature is a premium feature. Ensure that you have a premium subscription."
+            },
+            {
+                "label": "Step 2: Set Custom Emoji",
+                "values": "In the Starboard settings, locate the option for custom emoji and select the emoji you want to use for stars. This allows you to personalize the Starboard experience for your community."
+            }
+        ]
+    }
+]

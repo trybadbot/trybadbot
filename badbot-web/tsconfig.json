@@ -1,0 +1,34 @@
+{
+    "compilerOptions": {
+        "target": "es5",
+        "lib": ["dom", "dom.iterable", "esnext"],
+        "allowJs": true,
+        "skipLibCheck": true,
+        "strict": false,
+        "forceConsistentCasingInFileNames": true,
+        "noEmit": true,
+        "incremental": true,
+        "esModuleInterop": true,
+        "module": "esnext",
+        "moduleResolution": "node",
+        "resolveJsonModule": true,
+        "isolatedModules": true,
+        "jsx": "preserve",
+        "baseUrl": "./",
+        "paths": {
+            "@component/*": ["components/*"],
+            "@style/*": ["styles/*"],
+            "@script/*": ["scripts/*"],
+            "@hook/*": ["scripts/hooks/*"]
+        }
+    },
+    "include": [
+        "next-env.d.ts",
+        "**/*.ts",
+        "**/*.tsx",
+        "components/LandingPage/Plans.jsx",
+        "pages/server/[guild_id]/plugins.jsx",
+        "pages/vote.jsx"
+    ],
+    "exclude": ["node_modules"]
+}

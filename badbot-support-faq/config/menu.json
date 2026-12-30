@@ -1,0 +1,126 @@
+{ 
+    "welcome": {
+        "label": "Welcome & Goodbye",
+        "emoji": "<:welcome:1303000042357133312>",
+        "isModule": true
+    },
+    "auto_repsonder": {
+        "label": "Auto Responder",
+        "emoji": "<:autoresponder:1303000039966249011>",
+        "isModule": true
+    },
+    "embed": {
+        "label": "Embed Messages",
+        "emoji": "<:embed:1303002359903027290>",
+        "isModule": true
+    },
+    "level_system": {
+        "label": "Level System",
+        "emoji": "<:levels:1303000037701320724>",
+        "isModule": true
+    },
+    "auto_role": {
+        "label": "Auto-Roles",
+        "emoji": "<:autorole:1303000035360768070>",
+        "isModule": true
+    },
+    "logs": {
+        "label": "Logs",
+        "emoji": "<:logs:1303000032651509834>",
+        "isModule": true
+    },
+    "colors": {
+        "label": "Colors",
+        "emoji": "<:colors:1303000030789242981>",
+        "isModule": true
+    },
+    "self_assign_roles": {
+        "label": "Self-Assignable Roles",
+        "emoji": "<:selfroles:1303000028754743358>",
+        "path": "self-assignable-roles",
+        "isModule": true
+    },
+    "temporary_channels": {
+        "label": "Temporary Channels",
+        "emoji": "<:tempchannel:1303000025021808640>",
+        "isModule": true
+    },
+    "temp_link": {
+        "label": "Temp Links",
+        "emoji": "<:templink:1303007946451451925>",
+        "isModule": true
+    },
+    "voice_online": {
+        "label": "Voice Online",
+        "emoji": "<:voiceonline:1303008280930549822>",
+        "isModule": true
+    },
+    "anti_raid": {
+        "label": "Anti-Raid",
+        "emoji": "<:antiraid:1303008109509476373>",
+        "isModule": true
+    },
+    "vip_protection": {
+        "label": "VIP Protection",
+        "emoji": "<:vipprotection:1303007383919788073>",
+        "isModule": true
+    },
+    "starboard": {
+        "label": "Starboard",
+        "emoji": "<:starboard:1303000026980679701>",
+        "isModule": true
+    },
+    "automod": {
+        "label": "Automod",
+        "emoji": "<:automod:1303000044156227655>",
+        "isModule": true
+    },
+    "overview": {
+        "label": "Overview",
+        "emoji": "<:overview:1303000055719923823>",
+        "isModule": true,
+        "path": false
+    },
+    "server_settings": {
+        "label": "Server Settings",
+        "emoji": "<:settings:1303009660038811658>",
+        "isModule": true,
+        "path": false
+    },
+    "mod_actions": {
+        "label": "Mod Actions",
+        "emoji": "<:modactions:1303000004394487808>",
+        "isModule": true,
+        "path": false
+    },
+    "faq": {
+        "label": "Frequently Asked Questions",
+        "emoji": "<:faq:1303004428277907538>"
+    },
+    "commands": {
+        "label": "Commands",
+        "emoji": "<:commands:1303004711854538813>"
+    },
+    "premium": {
+        "label": "Premium & Payment Issues",
+        "emoji": "<:getpremium:1303007664346763394>"
+    },
+    "dashboard": {
+        "label": "Dashboard",
+        "emoji": "<:dashboard:1303005084623437834>"
+    },
+    "memberships": {
+        "label": "Memberships",
+        "emoji": "<:membership:1303009407587586079>"
+    },
+    "report": {
+        "label": "Report",
+        "emoji": "<:report:1303005372096974960>",
+        "path": false
+    },
+    "variables": {
+        "label": "Variables",
+        "emoji": "<:variables:1303005779145789551>",
+        "path": false
+    }
+}

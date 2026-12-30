@@ -1,0 +1,130 @@
+[
+    {
+        "type": "field",
+        "question": "How do I enable and configure Self-Assignable Roles for my server?",
+        "values": [
+            {
+                "label": "Step 1: Log in to the Dashboard",
+                "values": "Open your web browser and navigate to the BadBot management dashboard. Enter your login credentials to access your account."
+            },
+            {
+                "label": "Step 2: Select Your Server",
+                "values": "In the left-hand menu, choose the server where you want to enable the Self-Assignable Roles feature."
+            },
+            {
+                "label": "Step 3: Enable the Self-Assignable Roles Module",
+                "values": "Locate the Self-Assignable Roles module in the dashboard and ensure that it is enabled. This may involve toggling a switch or checking a box."
+            },
+            {
+                "label": "Step 4: Create an Embed Message",
+                "values": "Create an 'Embed Message' that will include the self-assignable options. This is crucial for allowing users to interact with the roles."
+            },
+            {
+                "label": "Step 5: Send the Embed Message",
+                "values": "Send the created embed message to a channel where members can access it and select their roles."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "How can I limit the number of roles a user can assign?",
+        "values": [
+            {
+                "label": "Step 1: Access Role Limitation Settings",
+                "values": "In the dashboard, go to the configuration settings for Self-Assignable Roles."
+            },
+            {
+                "label": "Step 2: Set Role Limits",
+                "values": "Specify the maximum number of roles a user can assign to themselves through the provided options."
+            },
+            {
+                "label": "Step 3: Save Changes",
+                "values": "After configuring the limits, make sure to save your changes to apply them to the self-assignable roles."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "How do I add buttons for self-assignable roles?",
+        "values": [
+            {
+                "label": "Step 1: Select Button Settings",
+                "values": "In the Embed Message setup, select the option to add a button for role assignment."
+            },
+            {
+                "label": "Step 2: Customize Button",
+                "values": "Choose your preferred button color and add the desired emoji and text for the button."
+            },
+            {
+                "label": "Step 3: Link a Role to the Button",
+                "values": "Click the plus sign '+' to add a role that will be assigned when users click the button."
+            },
+            {
+                "label": "Step 4: Save the Button Configuration",
+                "values": "Ensure that you save the button settings for the self-assignable role to function correctly."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "How can I create a select menu for role assignment?",
+        "values": [
+            {
+                "label": "Step 1: Access Select Menu Settings",
+                "values": "In the Embed Message configuration, find the option to add a Select Menu for roles."
+            },
+            {
+                "label": "Step 2: Add Options to the Menu",
+                "values": "Select Add Option to create a new role option, providing a placeholder text, emoji, option title, and description for each."
+            },
+            {
+                "label": "Step 3: Assign Roles",
+                "values": "Use the plus sign '+' to assign roles to each option in the select menu."
+            },
+            {
+                "label": "Step 4: Save the Select Menu Configuration",
+                "values": "After adding all options, save your changes to finalize the select menu setup."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "What are the types of notifications I can set for user interactions?",
+        "values": [
+            {
+                "label": "Step 1: Access Notification Settings",
+                "values": "In the Self-Assignable Roles configuration, navigate to the notification type settings."
+            },
+            {
+                "label": "Step 2: Choose Notification Type",
+                "values": "Decide whether you want notifications to be visible to users or kept silent. Options include Notify Type and Silent Type."
+            },
+            {
+                "label": "Step 3: Configure Notifications",
+                "values": "If using Notify Type, customize the reply messages for when roles are added, removed, or unchanged. Include {0} in your messages to mention the role."
+            },
+            {
+                "label": "Step 4: Save Notification Preferences",
+                "values": "Ensure all notification settings are saved to implement them within the self-assignable roles feature."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "How do I handle conflicts between select menus, buttons, and reactions in the same embed message?",
+        "values": [
+            {
+                "label": "Step 1: Identify Possible Conflicts",
+                "values": "If you have added both select menus and buttons in the same embed message, be aware that conflicts may arise."
+            },
+            {
+                "label": "Step 2: Remove Unused Options",
+                "values": "To resolve conflicts, delete any select menus or buttons that are not actively being used in the message."
+            },
+            {
+                "label": "Step 3: Test the Embed Message",
+                "values": "After making adjustments, test the embed message to ensure that roles are being assigned correctly without any interference."
+            }
+        ]
+    }
+]

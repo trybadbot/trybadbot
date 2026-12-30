@@ -1,0 +1,71 @@
+name: Deploy Premiums Bots
+
+on:
+  push:
+    branches:
+      - premiums
+
+concurrency:
+  group: deploy-premium-bot
+  cancel-in-progress: false
+
+jobs:
+  deploy-premiums:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to Premiums Server
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.PROBOT_PREMIUM_HOST }}
+          username: ${{ secrets.PROBOT_SSH_USER }}
+          key: ${{ secrets.PROBOT_SSH_KEY }}
+          port: 22
+          command_timeout: 30m
+          script: |
+            set -euo pipefail
+            BRANCH="${{ github.ref_name }}"
+            APP_DIR="/home/probot/probot-bot"
+
+            set +u
+            export NVM_DIR="$HOME/.nvm"
+            [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+            nvm use --lts
+            set -u
+
+            # Prevent concurrent deploys on the same host. The lock is the kernel flock
+            # held on FD 9, never the existence of the file: the file is never deleted, so
+            # a deploy that fails, is cancelled or is killed cannot leave a lock behind.
+            # LOCK_WAIT must stay well below command_timeout above.
+            LOCK_FILE="/tmp/deploy-bot.lock"
+            LOCK_WAIT=300
+
+            command -v flock >/dev/null 2>&1 || { echo "flock is missing on this host; refusing to deploy unlocked."; exit 1; }
+
+            exec 9>>"$LOCK_FILE"
+            if ! flock -w "$LOCK_WAIT" 9; then
+              echo "A deploy is already running on this host (waited ${LOCK_WAIT}s). Current holder:"
+              cat "$LOCK_FILE" 2>/dev/null || true
+              echo "A premium rolling restart takes up to an hour; re-run this workflow once it has finished."
+              exit 1
+            fi
+
+            printf 'pid=%s\nphase=build\nstarted_at=%s\nrun=%s\n' "$$" "$(date -u +%FT%TZ)" \
+              "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" > "$LOCK_FILE"
+
+            cd "$APP_DIR"
+
+            # FD 9 stays closed for the build so that no npm/prisma child can inherit the
+            # lock and keep holding it after this step is over.
+            {
+              git fetch
+              git checkout "$BRANCH"
+              git reset --hard "origin/$BRANCH"
+              git pull --ff-only
+
+              npm ci --allow-git=root
+              npm run build
+            } 9>&-
+
+            # Run script to restart the bot in the background. It inherits FD 9 and so
+            # holds the deploy lock until the last premium service has been restarted.
+            nohup sh ./.github/scripts/restart-premium-bots.sh "$LOCK_FILE" > /tmp/restart-premium-bots.log 2>&1 &

@@ -1,0 +1,72 @@
+[
+    {
+        "type": "field",
+        "question": "How do I report a server that's breaking Discord's TOS while using BadBot?",
+        "values": [
+            {
+                "label": "Reporting a Server Violating TOS",
+                "values": [
+                    "If you find that a server using BadBot is breaking Discord's Terms of Service, please report it immediately.",
+                    "To report, DM @Danny (Danny#3591) with the following information: \n - Server name \n - A description of the violation \n - Any relevant evidence (screenshots, logs, etc.)",
+                    "Once we receive your report, our staff will investigate the issue and take appropriate action."
+                ]
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "How do I report a server that is using BadBot to break Discord's TOS?",
+        "values": [
+            {
+                "label": "Reporting a Server Exploiting BadBot",
+                "values": [
+                    "If you suspect that a server is using BadBot to exploit or bypass Discord's Terms of Service, please report it as soon as possible.",
+                    "To submit a report, DM @Danny (Danny#3591) and include the following: \n - Server name \n - A description of how the bot is being misused \n - Any evidence you have (e.g., logs, screenshots, etc.)",
+                    "Our staff will review your report and take necessary actions against the server using BadBot maliciously."
+                ]
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "How do I report a bug in BadBot that contains a security issue?",
+        "values": [
+            {
+                "label": "Reporting a Security Bug",
+                "values": [
+                    "If you discover a bug in BadBot that may have security implications, please report it immediately.",
+                    "To report a security issue, DM @Danny (Danny#3591) with the following details: \n - A clear description of the bug \n - Steps to reproduce the issue \n - Any potential security risks associated with the bug \n - Screenshots, logs, or other evidence that could help us understand the issue.",
+                    "A staff member will respond as soon as possible to investigate and resolve the bug."
+                ]
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "How do I report someone impersonating BadBot?",
+        "values": [
+            {
+                "label": "Reporting Impersonation of BadBot",
+                "values": [
+                    "If you come across someone impersonating BadBot (e.g., pretending to be the bot to deceive others), please report it right away.",
+                    "To report this, DM @Danny (Danny#3591) with the following details: \n - The username of the impersonator \n - Any relevant information or evidence, such as screenshots or logs",
+                    "Our team will investigate the issue, verify the impersonation, and take action to protect users from malicious impersonators."
+                ]
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "How do I report someone impersonating a BadBot staff member?",
+        "values": [
+            {
+                "label": "Reporting Impersonation of a Staff Member",
+                "values": [
+                    "If someone is impersonating a BadBot staff member, please report them to us immediately.",
+                    "To submit your report, DM @Danny (Danny#3591) with the following information: \n - The username of the impersonator \n - Any screenshots or evidence of their impersonation \n - A description of how they are misleading users or breaking the rules",
+                    "Our staff will investigate the situation and take appropriate action to ensure that users are not misled by impersonators."
+                ]
+            }
+        ]
+    }
+]

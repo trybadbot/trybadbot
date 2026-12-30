@@ -1,0 +1,42 @@
+{
+  "root": true,
+
+  "plugins": ["jsdoc"],
+
+  "extends": ["eslint:recommended"],
+
+  "parserOptions": {
+    "ecmaVersion": 2020,
+    "sourceType": "module",
+    "ecmaFeatures": {
+      "experimentalObjectRestSpread": true
+    }
+  },
+
+  "env": {
+    "node": true,
+    "es6": true
+  },
+
+  "rules": {
+    "space-infix-ops": "error",
+    "space-unary-ops": ["error", {
+      "words": true,
+      "nonwords": false,
+      "overrides": {
+        "!": true,
+        "!!": true
+      }
+    }],
+    "indent": ["error", 2, { "SwitchCase": 1 }],
+    "quotes": "error",
+    "semi": "error",
+    "no-prototype-builtins": "off",
+    "no-empty": "off",
+    "jsdoc/no-undefined-types": 1,
+    "no-undef": "error",
+    "no-const-assign": "error",
+    "no-trailing-spaces": "error",
+    "eol-last": "error"
+  }
+}

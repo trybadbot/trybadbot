@@ -1,0 +1,611 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("PRISMA_URL")
+}
+
+model Premium {
+  n               Int       @id @default(autoincrement())
+  // NOT NULL in the production database. A subscription that has not yet been linked to a customer
+  // bot carries a `pending-<uuid>` sentinel here — see premiumState.isPendingBotid(). Never expose a
+  // sentinel in an API response.
+  botid           String    @unique
+  // AES-256-GCM envelope: "v1:<iv>:<authTag>:<ciphertext>". Never leaves the database.
+  // The unique index is inherited from the pre-BYOT schema and is harmless: GCM uses a random IV, so
+  // two encryptions of the same token never collide, and multiple NULLs are permitted.
+  token           String?   @unique
+  guilds          Int       @default(1)
+  autorenew       Int       @default(1)
+  period          Int       @default(1)
+  discriminator   Int?
+  name            String?
+  avatar          String?
+  serverid        String?
+  servername      String?
+  note            String?
+  serverowner     String?
+  billing         String?
+  billing2        String?
+  email           String?
+  mobile          String?
+  next_restart    String?
+  status          String?
+  end             DateTime?
+  // NOT NULL with no default: every create() must pass it explicitly.
+  enabled_intents Int
+  sub_id          String?   @unique
+  paypal_sub_id   String?   @unique
+
+  @@map(name: "premium")
+}
+
+model User {
+  id                      String    @id
+  access                  String?
+  avatar                  String    @default("https://cdn.discordapp.com/embed/avatars/1.png")
+  current_bg              String    @default("default.png")
+  current_id_bg           String    @default("rank1.jpg")
+  ownedbgs                String    @default("1")
+  ownedbadges             String    @default("1")
+  blacklist               Int       @default(0)
+  balance                 Float     @default(0)
+  rep                     Int       @default(0)
+  credits                 BigInt    @default(0)
+  warning                 Int       @default(0)
+  ping                    Int       @default(0)
+  discriminator           Int
+  name                    String?
+  current_badge           String?
+  lastModified            DateTime  @updatedAt
+  last_unblacklist_reason String?
+  next_vote_topgg         DateTime?
+  next_daily              DateTime?
+  customer_id             String?
+  tax_treatment           String?
+  profile_noColor         Boolean   @default(false)
+  id_noColor              Boolean   @default(false)
+  description             String?
+  email                   String?
+  streak_count            Int?      @default(0)
+  daily_last_claim        Int?
+  blacklists              Int[]
+  blacklist_scores        Int[]
+  moved                   Int?      @default(0)
+  moved_date              DateTime?
+  moved_to                Int?
+  membership_end          DateTime?
+  membership_tier         Int?
+  membership_period       Int?      @default(1)
+  rep_count               Int?      @default(0)
+  last_rep                DateTime?
+
+  // Billing columns owned by badbot-api. Mirrored here verbatim from its schema, not because the bot
+  // reads them, but because both clients describe the SAME `users` table: a full-row read selects
+  // every column the reading schema declares, so a schema that drifts from the database fails with
+  // P2022 — and `prisma db push` from the side that is missing them would DROP them.
+  membership_autorenew    Boolean   @default(true)
+  stripe_customer_id      String?
+  membership_sub_id       String?   @unique
+  paypal_membership_sub_id String?  @unique
+  billing_blacklist       Boolean?
+
+  @@map(name: "users")
+}
+
+model Guild {
+  id                   String    @id @unique
+  blacklist            Int       @default(0)
+  members              Int?      @default(0)
+  botnumber            Int       @default(1)
+  language             String    @default("en")
+  n                    Int?
+  slash_version        Float?
+  prefix               String?
+  name                 String?
+  owner                String?
+  modules              String?
+  welcome_2_settings   String?
+  logs2                String?
+  colors               String?
+  verification         String?
+  linksettings         String?
+  automod              String?
+  responses            String?
+  commands             String?
+  voice_online         String?
+  temp                 String?
+  moderation           String?
+  protection           String?
+  auto_mod             String?
+  music                String?
+  autoroles            String?
+  leveling             String?
+  reaction_roles       String?
+  notifications_reddit String?
+  anti_raid            String?
+  starboard            String?
+  ticket               String?
+  deleted              DateTime?
+  // Mirrored verbatim from badbot-api/prisma/schema.prisma — both clients describe this same table.
+  automation           String?
+
+  @@map(name: "servers_settings")
+}
+
+model Background {
+  id       Int     @id
+  hidden   Int     @default(0)
+  price    Int?
+  name     String?
+  store    String?
+  ownerid  String?
+  filename String?
+  category String?
+
+  @@map(name: "backgrounds")
+}
+
+model Badge {
+  n        Int     @id
+  hidden   Int     @default(0)
+  price    Int?
+  name     String?
+  ownerid  String?
+  filename String
+  category String?
+
+  @@map(name: "badges")
+}
+
+model Accounts {
+  n               Int     @id
+  token           String  @unique
+  email           String? @unique
+  bots            Int?
+  ratelimited     Int?
+  mobile_verifed  Int?
+  team            String? @unique
+  two_factor_auth Int?
+  unauthorized    Int?
+
+  @@map(name: "accounts")
+}
+
+model Webhooks {
+  token   String
+  channel String @id @unique
+  guild   String
+  id      String
+
+  @@map(name: "webhooks")
+}
+
+model Actions {
+  id           Int         @id @default(autoincrement())
+  action       ActionsEnum
+  member       String
+  guild        String?
+  time         DateTime?
+  reason       String?
+  botnumber    Int         @default(1)
+  by           String?
+  punishTime   Json?
+  lastmodified DateTime?   @default(now())
+  left         DateTime?
+  custom_id    Int?
+
+  @@unique([action, member, guild])
+  @@map(name: "actions")
+}
+
+model Embeds {
+  id      String  @id @default(uuid())
+  name    String
+  type    String  @default("embed")
+  guild   String
+  embed   Json?
+  content String?
+  // Mirrored verbatim from badbot-api/prisma/schema.prisma — both clients describe this same table.
+  reactions String?
+
+  @@map(name: "embeds")
+}
+
+model sentEmbeds {
+  id        Int      @id @default(autoincrement())
+  guildId   String
+  embedId   String
+  messageId String   @unique
+  channelId String
+  date      DateTime
+  botnumber Int
+
+  @@map(name: "embeds_sent")
+}
+
+model Points {
+  id      Int    @id @default(autoincrement())
+  guildId String
+  userId  String
+  points  Int
+
+  @@unique([guildId, userId])
+  @@map(name: "points")
+}
+
+enum ActionsEnum {
+  mute
+  ban
+  vmute
+  timeout
+  warn
+}
+
+model twitch_subscriptions {
+  id        String @id
+  sub_id    String
+  client_id String
+}
+
+model twitch_notifications {
+  rowid   Int     @id @default(autoincrement())
+  id      String?
+  channel String?
+  guild   String?
+  content Json?
+  name    String?
+}
+
+model youtube_notifications {
+  id    String  @id @default(uuid())
+  youtubeChannelId   String
+  youtubeChannelName    String
+  youtubeChannelAvatar    String
+  guild   String
+  channel   String
+  content   Json?
+
+  @@map(name: "youtube_subscription")
+}
+
+model tiktok_notifications {
+  id        String   @id @unique
+  guild     String
+  channel   String
+  name      String 
+  content   String?
+  createdAt DateTime @default(now())
+
+  @@map(name: "tiktok_notifications")
+}
+
+model kick_notifications {
+  id        String   @id @unique
+  guild     String
+  channel   String 
+  name      String
+  content   String?
+  createdAt DateTime @default(now())
+
+  @@map(name: "kick_notifications")
+}
+
+model reddit_notifications {
+  id        String   @id @default(cuid())
+  guild     String
+  subreddit String
+  channel   String 
+  content   String?
+  createdAt DateTime @default(now())
+
+  @@map(name: "reddit_notifications")
+}
+
+model Warnings {
+  id            Int      @id @default(autoincrement())
+  guild         String?
+  member        String?
+  reason        String?
+  custom_id     Int?
+  by            String?
+  last_modified DateTime @updatedAt
+
+  @@map(name: "warnings")
+}
+
+model Transactions {
+  id         String   @id @default(uuid())
+  from       String   @db.VarChar(25)
+  to         String   @db.VarChar(25)
+  credits    BigInt
+  balance    BigInt
+  to_balance BigInt
+  tax        BigInt   @default(0)
+  time       DateTime @default(now())
+  reason     String?
+
+  @@map(name: "transactions")
+}
+
+model Invites {
+  id       String @id @db.VarChar(25)
+  guild    String @db.VarChar(25)
+  owner    String @db.VarChar(25)
+  uses     Int    @default(0)
+  max_uses Int    @default(0)
+
+  @@map(name: "invites")
+}
+
+model Guild_Invites {
+  id   String @id @db.VarChar(25)
+  data Json
+
+  @@map(name: "guild_invites")
+}
+
+model Invites_Uses {
+  id      String   @id @default(uuid())
+  code    String?  @db.VarChar(25)
+  member  String   @db.VarChar(25)
+  inviter String   @db.VarChar(25)
+  guild   String   @db.VarChar(25)
+  created DateTime @default(now())
+
+  @@map(name: "invites_uses")
+}
+
+model ProShards {
+  id           Int @id
+  cluster      Int
+  guild_count  Int
+  member_count Int
+
+  @@map(name: "proshards")
+}
+
+model Prime {
+  id        String   @id @default(uuid())
+  guild     String?  @db.VarChar(25)
+  user      String   @db.VarChar(25)
+  autorenew Boolean  @default(true)
+  end       DateTime
+  period    Int      @default(1)
+  sub_id    String?
+  // Mirrored verbatim from badbot-api/prisma/schema.prisma — both clients describe this same table.
+  paypal_sub_id String? @unique
+
+  @@map(name: "prime")
+}
+
+model CloudBackups {
+  id      String   @id @db.VarChar(25)
+  type    String
+  guild   String
+  created DateTime @default(now())
+  data    Json
+
+  @@map(name: "cloudbackups")
+}
+
+model Stats {
+  id       String   @id @default(uuid())
+  guild    String
+  date     DateTime @default(now())
+  messages Int      @default(0)
+  members  Int      @default(0)
+  joined   Int      @default(0)
+  left     Int      @default(0)
+
+  @@map(name: "stats")
+}
+
+model Violations {
+  id     String   @id @default(uuid())
+  user   String
+  guild  String
+  filter String
+  time   DateTime @default(now())
+
+  @@map(name: "violations")
+}
+
+model PanelLogs {
+  id     String   @id @default(uuid())
+  user   String
+  guild  String
+  action String
+  time   DateTime @default(now())
+
+  @@map(name: "panel_logs")
+}
+
+model Media {
+  id         String   @id @db.VarChar(255)
+  some_id    String
+  type       String
+  module     String
+  added_date DateTime @default(now())
+
+  @@map(name: "media")
+}
+
+model Users_Tokens {
+  id         String    @id @db.VarChar(255)
+  user       String    @db.VarChar(25)
+  last_visit DateTime? @default(now())
+
+  @@map(name: "users_tokens")
+}
+
+model Starboard_Sent {
+  message_id           String @id
+  channel_id           String
+  guild_id             String
+  count                Int
+  starboard_message_id String
+  starboard_channel_id String
+
+  @@map(name: "starboard_sent")
+}
+
+model Starboard {
+  id    String    @id   @default(uuid())
+  name    String?
+  guild   String
+  channel   String?
+  allowed_roles   String[]
+  allowed_channels    String[]
+  reaction_count    Int   @default(3)
+  content   Json?
+  emoji   Json?
+  react_to_starboard    Boolean?    @default(true)
+  ignore_self_reaction    Boolean?    @default(true)
+
+  @@map(name: "starboard")
+}
+
+model MessageBuilder {
+  id            String         @default(uuid())
+  guild         String
+  embedId   String?   @map("embed_id")
+  messageId   String   @id   @map("message_id")
+  channelId   String?   @map("channel_id")
+  responses     String?
+
+  @@map(name: "message_builder")
+}
+
+model Ticket {
+  id                Int       @id @default(autoincrement())
+  guild_id          String
+  channel_id        String    @unique
+  panel_id          String?
+  creator_id        String
+  claimed_by        String?
+  priority          String    @default("normal")
+  status            String    @default("open")
+  topic             String?
+  close_reason      String?
+  ticket_number     Int
+  created_at        DateTime  @default(now())
+  claimed_at        DateTime?
+  closed_at         DateTime?
+  first_response_at DateTime?
+  last_message_at   DateTime?
+
+  @@index([guild_id])
+  @@index([guild_id, creator_id])
+  @@index([guild_id, status])
+  @@index([claimed_by])
+  @@map(name: "tickets")
+}
+
+model TicketPanel {
+  id                    String    @id @default(uuid())
+  guild_id              String
+  name                  String
+  enabled               Boolean   @default(true)
+
+  // Panel location
+  channel_id            String?
+  message_id            String?
+
+  // Category settings
+  category_open         String?
+  category_closed       String?
+  category_claimed      String?
+
+  // Panel appearance
+  panel_embed           Json?
+  button_style          Int       @default(1)
+  button_label          String    @default("Create Ticket")
+  button_emoji          Json?
+  use_dropdown          Boolean   @default(false)
+  dropdown_placeholder  String?
+  dropdown_description  String?
+
+  // Permission roles
+  staff_roles           String[]
+  admin_roles           String[]
+  blacklisted_roles     String[]
+  whitelisted_roles     String[]
+  allowed_roles         String[]
+  ping_roles            String[]
+
+  // Ticket settings
+  naming_scheme         String    @default("ticket-{number}")
+  user_limit            Int       @default(1)
+  cooldown              Int       @default(0)
+
+  // Form/Modal settings
+  require_topic         Boolean   @default(false)
+  require_form          Boolean   @default(false)
+  form_fields           Json?
+
+  // Automation
+  auto_close_hours      Int?
+  auto_delete_hours     Int?
+  auto_pin_first        Boolean   @default(true)
+
+  // Claiming settings
+  claiming_enabled      Boolean   @default(true)
+  claim_mode            String    @default("toggle")
+  only_claimer_unclaim  Boolean   @default(true)
+  only_claimer_actions  Boolean   @default(false)
+  claimer_permissions   Json?
+  claim_name_format     String?
+
+  // Close settings
+  two_step_close        Boolean   @default(false)
+  close_reasons         Json?
+
+  // Messages
+  ticket_message        Json?
+  open_message          Json?
+  close_message         Json?
+  claim_message         Json?
+  unclaim_message       Json?
+  greeting_message      Json?
+
+  // Transcript settings
+  transcript_channel    String?
+  transcript_format     String    @default("html")
+  dm_transcript_close   Boolean   @default(false)
+  dm_transcript_delete  Boolean   @default(false)
+  auto_transcript_close Boolean   @default(true)
+  auto_transcript_delete Boolean  @default(false)
+  include_attachments   Boolean   @default(true)
+
+  // Logging
+  log_channel           String?
+
+  // Additional panel options
+  dropdown_options      Json?       // Array of {label, value, description?, emoji?}
+  form_title            String?     // Custom modal title
+  attached_panels       String[]    // Array of panel IDs
+
+  created_at            DateTime  @default(now())
+  updated_at            DateTime  @updatedAt
+
+  @@index([guild_id])
+  @@map(name: "ticket_panels")
+}
+
+model TicketLog {
+  id          String    @id @default(uuid())
+  ticket_id   Int
+  guild_id    String
+  user_id     String
+  action      String
+  details     Json?
+  created_at  DateTime  @default(now())
+
+  @@index([ticket_id])
+  @@index([guild_id])
+  @@index([guild_id, created_at])
+  @@map(name: "ticket_logs")
+}

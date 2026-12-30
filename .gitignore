@@ -1,0 +1,23 @@
+# Secrets and local configuration
+env.txt
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Private reports and archives
+REBRANDING_REPORT.md
+*.rar
+*.zip
+*.7z
+
+# Dependencies and logs
+node_modules/
+*.log
+
+# Editors and operating systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

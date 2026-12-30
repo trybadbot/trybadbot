@@ -1,0 +1,124 @@
+[
+    {
+        "type": "field",
+        "question": "What are the available premium tiers for BadBot?",
+        "values": [
+            {
+                "label": "Premium Tier 1",
+                "values": "Suitable for medium-sized servers, includes features like: \n - Protection against unwanted behaviors. \n - Temporary Link feature for invites. \n - Voice Online tracking for active users. \n - Auto-Role functionality for specific invite links."
+            },
+            {
+                "label": "Premium Tier 2",
+                "values": "Ideal for larger servers, includes all Tier 1 features plus: \n - **Anti-Raid** protection to defend against server raids. \n - Personalized Bot capabilities, including custom username, avatar, status, and exclusive commands tailored to your community's needs."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "How do I manage my premium bot?",
+        "values": [
+            {
+                "label": "Premium Tier 1 Management",
+                "values": "You can edit the payment cycle (monthly or yearly), invite the bot, and renew your subscription using your preferred payment method."
+            },
+            {
+                "label": "Premium Tier 2 Management",
+                "values": "In addition to the Tier 1 management options, you can also: \n - Edit the bot’s presence to keep it engaging for your community. \n - Change the bot's username and avatar for personalization. \n - Set a custom status to reflect what the bot is doing. \n - Manage exclusive commands that enhance your server's functionality."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "What payment methods are accepted for the premium membership?",
+        "values": [
+            {
+                "label": "Accepted Payment Methods",
+                "values": "You can purchase a premium membership using: \n - **Credit Cards:** We accept all major credit cards worldwide. Payments will be displayed in U.S. dollars. \n - **PayPal:** Ensure your PayPal account is legitimate and has sufficient funds. If issues arise, consider linking a credit card for payment."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "How do I invite my premium bot to my server?",
+        "values": [
+            {
+                "label": "Inviting the Premium Bot",
+                "values": "To access premium features, follow these steps: \n - Go to the Manage Premium page. \n - Follow the prompts to invite the bot to your server."
+            },
+            {
+                "label": "Caution",
+                "values": "If premium features remain locked after inviting the bot, try the following: \n - Kick the premium bot from your server. \n - Alternatively, remove both the premium and standard bots, then re-invite the premium bot."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "What should I do if my payment fails?",
+        "values": [
+            {
+                "label": "Payment Failure",
+                "values": "If your payment fails, please check that your payment information is correct and that you have sufficient funds in your account. You can also try using a different payment method. If the issue persists, contact our support team for assistance."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "How can I update my payment method for my premium subscription?",
+        "values": [
+            {
+                "label": "Updating Payment Method",
+                "values": "You can update your payment method by visiting the Manage Premium page. From there, you can edit your payment information and select a new method for future transactions."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "Why was my premium membership payment declined?",
+        "values": [
+            {
+                "label": "Payment Decline",
+                "values": "Payments may be declined for several reasons, including insufficient funds, incorrect payment details, or restrictions from your bank. Please verify your information and try again. If the problem continues, contact your bank or payment provider."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "I didn't receive my PayPal invoice after payment. What should I do?",
+        "values": [
+            {
+                "label": "Invoice Issue",
+                "values": "We are aware of this issue with PayPal invoices not appearing for some users. If you haven't received your invoice, please check your spam folder. If it’s still missing, contact our support team for further assistance."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "What should I do if I need a refund?",
+        "values": [
+            {
+                "label": "Refund Process",
+                "values": "If you need a refund, please contact our support team and provide your invoice. We will review your request and assist you accordingly."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "Can I change my payment cycle after subscribing?",
+        "values": [
+            {
+                "label": "Changing Payment Cycle",
+                "values": "Yes, you can change your payment cycle by accessing the Manage Premium page. Simply select your preferred cycle and confirm the changes."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "What happens if my payment is not processed before the renewal date?",
+        "values": [
+            {
+                "label": "Payment Not Processed",
+                "values": "If your payment is not processed before the renewal date, your premium features may be temporarily suspended. To regain access, please ensure your payment information is up to date and attempt the payment again. You can also contact support for help."
+            }
+        ]
+    }
+]

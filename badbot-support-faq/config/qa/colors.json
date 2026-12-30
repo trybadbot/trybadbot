@@ -1,0 +1,108 @@
+[
+    {
+        "type": "field",
+        "question": "How do I enable and configure the Color Feature for my server?",
+        "values": [
+            {
+                "label": "Step 1: Log in to the Dashboard",
+                "values": "Open your web browser and navigate to the BadBot management dashboard. Enter your login credentials to access your account."
+            },
+            {
+                "label": "Step 2: Select Your Server",
+                "values": "In the left-hand menu, choose the server where you want to enable the Color Feature."
+            },
+            {
+                "label": "Step 3: Enable the Color Module",
+                "values": "Locate the Color module in the dashboard and ensure that it is enabled. This may involve toggling a switch or checking a box."
+            },
+            {
+                "label": "Step 4: Create Numbered Roles",
+                "values": "Create unique, numbered roles (e.g., 1, 2, 3) for members to choose from. The bot will automatically detect these roles as color options."
+            },
+            {
+                "label": "Step 5: Save Your Changes",
+                "values": "After creating the roles, make sure to save any changes to activate the color feature."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "How can I customize the title of the Color List?",
+        "values": [
+            {
+                "label": "Step 1: Access Color List Configuration",
+                "values": "Navigate to the configuration panel within the Color module in the dashboard."
+            },
+            {
+                "label": "Step 2: Enter Your Desired Title",
+                "values": "Locate the Color List Title field and input the text you wish to display. This can reflect your server's branding or theme."
+            },
+            {
+                "label": "Step 3: Save the Title",
+                "values": "After entering the title, ensure you save your changes to update the Color List."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "How do I change the shape of the color icons?",
+        "values": [
+            {
+                "label": "Step 1: Go to Icon Shape Settings",
+                "values": "In the Color module's configuration panel, find the section for customizing the icon shape."
+            },
+            {
+                "label": "Step 2: Select Your Preferred Shape",
+                "values": "Choose either a square or circular shape for the color icons based on your preference."
+            },
+            {
+                "label": "Step 3: Save Your Selection",
+                "values": "After selecting the shape, remember to save your changes for the new icon shape to take effect."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "How can I upload a custom background image for the color feature?",
+        "values": [
+            {
+                "label": "Step 1: Access Background Image Settings",
+                "values": "In the configuration panel of the Color module, locate the option for background image customization."
+            },
+            {
+                "label": "Step 2: Choose Custom Image",
+                "values": "Select the option for Custom Image and upload the desired image that aligns with your server's theme."
+            },
+            {
+                "label": "Step 3: Ensure Image Compliance",
+                "values": "Confirm that the image file size is less than 3MB, as larger files will not be accepted."
+            },
+            {
+                "label": "Step 4: Save the Background Image",
+                "values": "After uploading the image, save your changes to apply the new background to the color feature."
+            }
+        ]
+    },
+    {
+        "type": "field",
+        "question": "What should I keep in mind when using the Color Feature?",
+        "values": [
+            {
+                "label": "Step 1: Understand Color Role Limitations",
+                "values": "Remember that users can only select one color role at a time. If they choose a new color, the previous one will be removed."
+            },
+            {
+                "label": "Step 2: Bot Role Placement",
+                "values": "Ensure the bot's role is higher than the color roles in the server's hierarchy to allow the bot to modify member roles effectively."
+            },
+            {
+                "label": "Step 3: Resetting Color Roles",
+                "values": "To reset a member's color role, instruct them to enter the number 0 in the color selection option."
+            },
+            {
+                "label": "Step 4: Save All Changes",
+                "values": "Make sure to save any changes made in the dashboard to maintain the integrity of the color feature settings."
+            }
+        ]
+    }
+]
